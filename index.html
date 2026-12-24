@@ -484,11 +484,11 @@
             <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (algeria.json)
           </div>
           <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;" id="adminWilayasSourceStatus">
-            يُقرأ تلقائياً من <code>./algeria.json</code> أو من قاعدة بيانات Firebase. يمكنك أيضاً اختيار ملف JSON من هاتفك لحفظه في Firebase للجميع:
+            يُقرأ تلقائياً من <code>./algeria.json</code> أو GitHub ثم تُدمج أسعار Firebase. يمكنك أيضاً اختيار ملف JSON من هاتفك لحفظه في Firebase للجميع:
           </div>
           <input type="file" id="algeriaJsonFileInput" accept=".json,application/json" class="admin-input" style="background:#fff;" onchange="handleAlgeriaJsonFileUpload(event)" />
           <button type="button" onclick="reloadAlgeriaJsonFromPath()" style="width:100%; height:34px; border:none; border-radius:9px; background:var(--text-main); color:#fff; font-weight:800; font-size:11px; cursor:pointer;">
-            <i class="fa-solid fa-rotate"></i> إعادة سحب ./algeria.json الآن
+            <i class="fa-solid fa-rotate"></i> إعادة سحب algeria.json الآن
           </button>
         </div>
 
@@ -556,13 +556,27 @@
     const DHD_API_BASE = "https://platform.dhd-dz.com/api/v1";
 
     const FIREBASE_DATABASE_URL = "https://sb-store-5db3c-default-rtdb.europe-west1.firebasedatabase.app/";
+    const GITHUB_ALGERIA_JSON_URLS = [
+      "./algeria.json",
+      "https://raw.githubusercontent.com/chemsou-footstore/sb_stoore/main/algeria.json",
+      "https://raw.githubusercontent.com/chemsou-footstore/sb_stoore/master/algeria.json"
+    ];
+
     let db = null;
     let firebaseReady = false;
-    let hasReceivedProductsSnapshot = false;
-    let hasReceivedOrdersSnapshot = false;
     let hasReceivedCategoriesSnapshot = false;
-    let hasReceivedWilayasSnapshot = false;
-    let hasReceivedSettingsSnapshot = false;
+
+    window.addEventListener("error", (e) => {
+      if (!document.getElementById("jsErrBanner")) {
+        const div = document.createElement("div");
+        div.id = "jsErrBanner";
+        div.style.cssText = "background:#991b1b;color:#fff;padding:10px;font-size:12px;text-align:center;position:sticky;top:0;z-index:9999;";
+        div.textContent = `خطأ في الكود: ${e.message} (السطر ${e.lineno})`;
+        if (document.body) {
+          document.body.prepend(div);
+        }
+      }
+    });
 
     function updateSyncPill(connected, labelText) {
       const pill = document.getElementById("firebaseSyncPill");
@@ -572,7 +586,7 @@
       pill.innerHTML = `<i class="fa-solid ${connected ? 'fa-cloud-bolt' : 'fa-triangle-exclamation'}"></i><span>${labelText}</span>`;
     }
 
-    if (FIREBASE_DATABASE_URL) {
+    if (FIREBASE_DATABASE_URL && typeof firebase !== "undefined") {
       try {
         if (!firebase.apps.length) {
           firebase.initializeApp({ databaseURL: FIREBASE_DATABASE_URL });
@@ -610,7 +624,6 @@
       { id: "audio", label: "سماعات", icon: "fa-headphones" }
     ];
 
-    // لا توجد ولايات أو دوائر أو بلديات مدمجة مسبقاً — يتم سحبها من ./algeria.json أو من Firebase
     let wilayasData = [];
 
     const pickField = (obj, keys) => {
@@ -629,9 +642,7 @@
         hint.textContent = msg;
         hint.style.color = isError ? "var(--danger)" : "var(--success)";
       }
-      if (adminHint) {
-        adminHint.textContent = msg;
-      }
+      if (adminHint) adminHint.textContent = msg;
     }
 
     function normalizeCategoriesList(list) {
@@ -646,9 +657,6 @@
       return [baseAll, ...merged];
     }
 
-    // تحويل مرن يدعم كلاً من:
-    // 1) بنية المتجر المحفوظة في Firebase/localStorage
-    // 2) مصفوفة سجلات من algeria.json (مثل wilaya_code, wilaya_name, daira_name, commune_name / commune_ar)
     function normalizeWilayasList(raw, existingPricesList = []) {
       const oldPriceMap = new Map(
         (Array.isArray(existingPricesList) ? existingPricesList : []).map(w => [
@@ -656,21 +664,15 @@
           w
         ])
       );
-
       if (!raw) return [];
-
       const rows = Array.isArray(raw)
         ? raw
         : (Array.isArray(raw.data) ? raw.data : (Array.isArray(raw.divisions) ? raw.divisions : Object.values(raw)));
-
       if (!rows.length) return [];
 
       const grouped = new Map();
-
       rows.forEach((item, idx) => {
         if (!item || typeof item !== "object") return;
-
-        // إذا كان العنصر أصلاً بصيغة المتجر الجاهزة (يحتوي على dairas ككائن)
         if (item.dairas && typeof item.dairas === "object" && !Array.isArray(item.dairas)) {
           const code = String(item.code || String(idx + 1)).padStart(2, "0");
           const prev = oldPriceMap.get(code) || oldPriceMap.get(item.name) || {};
@@ -686,7 +688,6 @@
           return;
         }
 
-        // صيغة صفوف algeria.json الخام
         const rawCode = pickField(item, ["wilaya_code", "wilaya_id", "code"]);
         const code = rawCode ? rawCode.padStart(2, "0") : "";
         const wNameRaw = pickField(item, ["wilaya_name_ar", "wilaya_name", "wilaya_name_ascii", "wilaya", "state"]);
@@ -696,7 +697,6 @@
         const displayName = code
           ? (wNameRaw ? (wNameRaw.startsWith(code) ? wNameRaw : `${code} - ${wNameRaw}`) : `ولاية ${code}`)
           : wNameRaw;
-
         const dairaName = pickField(item, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]) || "جميع البلديات";
         const communeName = pickField(item, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "baladia", "name_ar", "name"]);
 
@@ -714,28 +714,42 @@
         }
 
         const entry = grouped.get(wKey);
-        if (wNameRaw && entry.name.startsWith("ولاية ")) {
-          entry.name = `${code} - ${wNameRaw}`;
-        }
+        if (wNameRaw && entry.name.startsWith("ولاية ")) entry.name = `${code} - ${wNameRaw}`;
         if (communeName) {
           if (!entry.dairas[dairaName]) entry.dairas[dairaName] = [];
-          if (!entry.dairas[dairaName].includes(communeName)) {
-            entry.dairas[dairaName].push(communeName);
-          }
+          if (!entry.dairas[dairaName].includes(communeName)) entry.dairas[dairaName].push(communeName);
         }
       });
 
       const result = Array.from(grouped.values());
       result.forEach(w => {
-        Object.keys(w.dairas).forEach(d => {
-          w.dairas[d].sort((a, b) => a.localeCompare(b, "ar"));
-        });
+        Object.keys(w.dairas).forEach(d => w.dairas[d].sort((a, b) => a.localeCompare(b, "ar")));
       });
-
       return result.sort((a, b) => {
         const na = Number(a.code), nb = Number(b.code);
         if (!isNaN(na) && !isNaN(nb)) return na - nb;
         return String(a.name).localeCompare(String(b.name), "ar");
+      });
+    }
+
+    function mergeFirebasePricesIntoWilayas(baseList, firebaseWilayasObj) {
+      if (!firebaseWilayasObj || typeof firebaseWilayasObj !== "object") return baseList;
+      const priceMap = new Map();
+      Object.values(firebaseWilayasObj).forEach(item => {
+        if (!item) return;
+        const key = String(item.code || item.name || "").trim();
+        if (key) priceMap.set(key, item);
+      });
+      return baseList.map(w => {
+        const saved = priceMap.get(String(w.code)) || priceMap.get(String(w.name));
+        if (!saved) return w;
+        return {
+          ...w,
+          home: saved.home !== undefined ? Number(saved.home) : w.home,
+          office: saved.office !== undefined ? Number(saved.office) : w.office,
+          dairaPrices: saved.dairaPrices || w.dairaPrices || {},
+          communePrices: saved.communePrices || w.communePrices || {}
+        };
       });
     }
 
@@ -753,7 +767,6 @@
 
     function normalizePhone(p) { return String(p || "").replace(/\D+/g, ""); }
     function getStatusInfo(key) { return ORDER_STATUSES.find(s => s.key === key) || ORDER_STATUSES[0]; }
-
     function showToast(msg) {
       const box = document.getElementById("toastBox");
       document.getElementById("toastMsg").textContent = msg;
@@ -773,40 +786,59 @@
       } catch (_) {}
     }
 
-    // سحب الولايات والدوائر والبلديات من ./algeria.json مع الحفاظ على الأسعار المخزنة
-    async function loadAlgeriaJsonData(silent = false) {
-      try {
-        const res = await fetch("./algeria.json");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const raw = await res.json();
-        const parsed = normalizeWilayasList(raw, wilayasData);
-        if (!parsed.length) throw new Error("الملف فارغ أو غير صالح");
-
-        wilayasData = parsed;
-        persistLocalState();
-        initWilayas();
-        updateSummary();
-        if (document.getElementById("adminModal").classList.contains("open")) initShippingEditor();
-
-        const totalCommunes = wilayasData.reduce(
-          (sum, w) => sum + Object.values(w.dairas || {}).reduce((s, arr) => s + arr.length, 0),
-          0
-        );
-        const msg = `تم تحميل ${wilayasData.length} ولاية (${totalCommunes} بلدية) من algeria.json بنجاح.`;
-        setWilayaStatusMessage(msg, false);
-        if (!silent) showToast(msg);
-      } catch (e) {
-        if (wilayasData.length) {
-          setWilayaStatusMessage(`تم تحميل ${wilayasData.length} ولاية من قاعدة البيانات المحفوظة.`, false);
-        } else {
-          setWilayaStatusMessage("تعذر قراءة algeria.json: " + e.message, true);
+    async function loadAlgeriaJsonFromGitHub(silent = false) {
+      let raw = null;
+      let lastErr = null;
+      for (const url of GITHUB_ALGERIA_JSON_URLS) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          raw = await res.json();
+          break;
+        } catch (err) {
+          lastErr = err;
         }
       }
+
+      if (!raw) {
+        if (wilayasData.length) {
+          setWilayaStatusMessage(`تم الاعتماد على ${wilayasData.length} ولاية من الكاش/Firebase.`, false);
+        } else {
+          setWilayaStatusMessage("تعذر جلب algeria.json من GitHub: " + (lastErr ? lastErr.message : ""), true);
+        }
+        return;
+      }
+
+      const parsed = normalizeWilayasList(raw, wilayasData);
+      if (!parsed.length) {
+        setWilayaStatusMessage("ملف algeria.json وصل لكن صيغته غير مطابقة.", true);
+        return;
+      }
+
+      let fbPrices = null;
+      if (db) {
+        try {
+          const snap = await db.ref("wilayas").once("value");
+          fbPrices = snap.val();
+        } catch (_) {}
+      }
+
+      wilayasData = mergeFirebasePricesIntoWilayas(parsed, fbPrices);
+      persistLocalState();
+      initWilayas();
+      updateSummary();
+      if (document.getElementById("adminModal")?.classList.contains("open")) initShippingEditor();
+
+      const totalCommunes = wilayasData.reduce(
+        (sum, w) => sum + Object.values(w.dairas || {}).reduce((s, arr) => s + arr.length, 0),
+        0
+      );
+      const msg = `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية) من GitHub ودمج أسعار Firebase.`;
+      setWilayaStatusMessage(msg, false);
+      if (!silent) showToast(msg);
     }
 
-    function reloadAlgeriaJsonFromPath() {
-      loadAlgeriaJsonData(false);
-    }
+    function reloadAlgeriaJsonFromPath() { loadAlgeriaJsonFromGitHub(false); }
 
     async function handleAlgeriaJsonFileUpload(e) {
       const file = e.target.files && e.target.files[0];
@@ -816,7 +848,6 @@
         const raw = JSON.parse(text);
         const parsed = normalizeWilayasList(raw, wilayasData);
         if (!parsed.length) throw new Error("بنية الملف غير مدعومة");
-
         wilayasData = parsed;
         persistLocalState();
         if (db) {
@@ -824,9 +855,7 @@
           wilayasData.forEach(w => { payload[w.code] = w; });
           await db.ref("wilayas").set(payload);
         }
-        initWilayas();
-        initShippingEditor();
-        updateSummary();
+        initWilayas(); initShippingEditor(); updateSummary();
         const msg = `✅ تم استيراد وحفظ ${wilayasData.length} ولاية في Firebase بنجاح`;
         setWilayaStatusMessage(msg, false);
         showToast(msg);
@@ -835,14 +864,13 @@
       }
     }
 
-    // حساب السعر المخصص حسب الولاية ثم الدائرة ثم البلدية
     function getEffectiveShippingRate(wilayaObj, dairaName, communeName, mode) {
       if (!wilayaObj) return 0;
       const field = mode === "office" ? "office" : "home";
-      if (communeName && wilayaObj.communePrices && wilayaObj.communePrices[communeName] && wilayaObj.communePrices[communeName][field] !== undefined && wilayaObj.communePrices[communeName][field] !== "") {
+      if (communeName && wilayaObj.communePrices?.[communeName]?.[field] !== undefined && wilayaObj.communePrices[communeName][field] !== "") {
         return Number(wilayaObj.communePrices[communeName][field]) || 0;
       }
-      if (dairaName && wilayaObj.dairaPrices && wilayaObj.dairaPrices[dairaName] && wilayaObj.dairaPrices[dairaName][field] !== undefined && wilayaObj.dairaPrices[dairaName][field] !== "") {
+      if (dairaName && wilayaObj.dairaPrices?.[dairaName]?.[field] !== undefined && wilayaObj.dairaPrices[dairaName][field] !== "") {
         return Number(wilayaObj.dairaPrices[dairaName][field]) || 0;
       }
       return Number(wilayaObj[field]) || 0;
@@ -850,8 +878,7 @@
 
     function isOrderStatusUnread(order) {
       if (!order || !order.id) return false;
-      const cur = order.status || "seen";
-      return seenStatusMap[order.id] !== cur;
+      return seenStatusMap[order.id] !== (order.status || "seen");
     }
 
     function markOrdersAsSeen(list) {
@@ -859,10 +886,7 @@
       (list || []).forEach(o => {
         if (!o || !o.id) return;
         const cur = o.status || "seen";
-        if (seenStatusMap[o.id] !== cur) {
-          seenStatusMap[o.id] = cur;
-          changed = true;
-        }
+        if (seenStatusMap[o.id] !== cur) { seenStatusMap[o.id] = cur; changed = true; }
       });
       if (changed) persistLocalState();
       updateOrdersBadge();
@@ -870,37 +894,19 @@
 
     function handleSearchInput() {
       const v = document.getElementById("searchInput").value.trim();
-      if (v === SECRET_SEARCH_CODE) {
-        document.getElementById("searchInput").value = "";
-        renderProducts();
-        openPasswordGate();
-        return;
-      }
+      if (v === SECRET_SEARCH_CODE) { document.getElementById("searchInput").value = ""; renderProducts(); openPasswordGate(); return; }
       renderProducts();
     }
 
     function executeSearchAction() {
       const raw = document.getElementById("searchInput").value.trim();
-      if (!raw) {
-        renderProducts();
-        return;
-      }
-      if (raw === SECRET_SEARCH_CODE) {
-        document.getElementById("searchInput").value = "";
-        renderProducts();
-        openPasswordGate();
-        return;
-      }
+      if (!raw) { renderProducts(); return; }
+      if (raw === SECRET_SEARCH_CODE) { document.getElementById("searchInput").value = ""; renderProducts(); openPasswordGate(); return; }
       const q = raw.toLowerCase();
-      const matches = products.filter(p =>
-        p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q)
-      );
+      const matches = products.filter(p => p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q));
       renderProducts();
-      if (matches.length) {
-        openProductById(matches[0].id, 0);
-      } else {
-        showToast("لم يتم العثور على منتج بهذا الاسم");
-      }
+      if (matches.length) openProductById(matches[0].id, 0);
+      else showToast("لم يتم العثور على منتج بهذا الاسم");
     }
 
     function openPasswordGate() { document.getElementById("secretAdminPassInput").value = ""; document.getElementById("passwordGateModal").classList.add("open"); }
@@ -910,7 +916,6 @@
       else showToast("❌ كلمة المرور السرية غير صحيحة");
     }
 
-    /* Order Tracking */
     function openTrackModal() {
       const lastPhone = localStorage.getItem("wp_last_track_phone") || "";
       document.getElementById("trackPhoneInput").value = lastPhone;
@@ -918,53 +923,38 @@
       if (lastPhone) runOrderTracking();
       else renderTrackResults([], "");
     }
-    function closeTrackModal() {
-      document.getElementById("trackModal").classList.remove("open");
-      updateOrdersBadge();
-    }
+    function closeTrackModal() { document.getElementById("trackModal").classList.remove("open"); updateOrdersBadge(); }
     function runOrderTracking() {
       const raw = document.getElementById("trackPhoneInput").value.trim();
       const target = normalizePhone(raw);
       if (!target) { showToast("⚠️ أدخل رقم الهاتف لتتبع طلبك"); return; }
       localStorage.setItem("wp_last_track_phone", raw);
       const matches = orders.filter(o => normalizePhone(o.phone) === target);
-      const unreadSnapshot = matches.map(o => ({ ...o, _wasNew: isOrderStatusUnread(o) }));
-      renderTrackResults(unreadSnapshot, raw);
+      renderTrackResults(matches.map(o => ({ ...o, _wasNew: isOrderStatusUnread(o) })), raw);
       markOrdersAsSeen(matches);
     }
     function renderTrackResults(matches, rawPhone = "") {
       const box = document.getElementById("trackResultsList");
-      if (!rawPhone) {
-        box.innerHTML = `<div class="empty-store-box">اكتب رقم الهاتف الذي طلبت به لعرض حالة طلبك.</div>`;
-        return;
-      }
-      if (!matches.length) {
-        box.innerHTML = `<div class="empty-store-box">لا توجد طلبات مسجلة بالرقم ${rawPhone}.</div>`;
-        return;
-      }
+      if (!rawPhone) { box.innerHTML = `<div class="empty-store-box">اكتب رقم الهاتف الذي طلبت به لعرض حالة طلبك.</div>`; return; }
+      if (!matches.length) { box.innerHTML = `<div class="empty-store-box">لا توجد طلبات مسجلة بالرقم ${rawPhone}.</div>`; return; }
       box.innerHTML = matches.map(o => {
         const st = getStatusInfo(o.status || "seen");
-        return `
-          <div class="track-card ${o._wasNew ? 'is-new' : ''}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <strong style="font-size:12.5px;">طلب #${o.id}${o._wasNew ? '<span class="new-tag">جديد</span>' : ''}</strong>
-              <span class="status-pill ${st.cls}">${st.label}</span>
-            </div>
-            <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
-            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.daira} • ${o.commune} • ${formatDZD(o.total)}</div>
-            <div class="status-steps">
-              ${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}
-            </div>
+        return `<div class="track-card ${o._wasNew ? 'is-new' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:12.5px;">طلب #${o.id}${o._wasNew ? '<span class="new-tag">جديد</span>' : ''}</strong>
+            <span class="status-pill ${st.cls}">${st.label}</span>
           </div>
-        `;
+          <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.daira} • ${o.commune} • ${formatDZD(o.total)}</div>
+          <div class="status-steps">${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}</div>
+        </div>`;
       }).join("");
     }
 
     function updateOrdersBadge() {
       const badge = document.getElementById("ordersCountBadge");
       const lastPhone = normalizePhone(localStorage.getItem("wp_last_track_phone") || "");
-      const targetOrders = lastPhone ? orders.filter(o => normalizePhone(o.phone) === lastPhone) : [];
-      const unreadCount = targetOrders.filter(isOrderStatusUnread).length;
+      const unreadCount = (lastPhone ? orders.filter(o => normalizePhone(o.phone) === lastPhone) : []).filter(isOrderStatusUnread).length;
       badge.textContent = unreadCount;
       badge.classList.toggle("has-updates", unreadCount > 0);
     }
@@ -973,8 +963,7 @@
       document.getElementById("categoriesStrip").innerHTML = categories.map(c => `
         <div class="cat-item ${currentCategory === c.id ? 'active' : ''}" onclick="selectCategory('${c.id}')">
           <div class="cat-circle"><i class="fa-solid ${c.icon || 'fa-tag'}"></i></div><span class="cat-label">${c.label}</span>
-        </div>
-      `).join("");
+        </div>`).join("");
       const selectableCats = categories.filter(c => c.id !== "all");
       const catSelect = document.getElementById("newProdCategory");
       const prevVal = catSelect.value;
@@ -982,39 +971,32 @@
       if (prevVal && selectableCats.some(c => c.id === prevVal)) catSelect.value = prevVal;
       else if (selectableCats.length) catSelect.value = selectableCats[0].id;
     }
+
     function onNewProdCategorySelectChange() {
-      const sel = document.getElementById("newProdCategory");
       const box = document.getElementById("inlineNewCategoryBox");
-      if (sel.value === "__add_new_cat__") {
-        box.style.display = "flex";
-        document.getElementById("inlineNewCatNameInput").focus();
-      } else {
-        box.style.display = "none";
-      }
+      if (document.getElementById("newProdCategory").value === "__add_new_cat__") {
+        box.style.display = "flex"; document.getElementById("inlineNewCatNameInput").focus();
+      } else box.style.display = "none";
     }
+
     function createInlineCategory() {
       const inp = document.getElementById("inlineNewCatNameInput");
       const name = inp.value.trim();
       if (!name) { showToast("⚠️ اكتب اسم القسم الجديد أولاً"); return; }
       const existing = categories.find(c => c.id !== "all" && c.label.trim().toLowerCase() === name.toLowerCase());
       if (existing) {
-        inp.value = "";
-        document.getElementById("inlineNewCategoryBox").style.display = "none";
-        document.getElementById("newProdCategory").value = existing.id;
-        showToast("القسم موجود مسبقاً وتم اختياره");
-        return;
+        inp.value = ""; document.getElementById("inlineNewCategoryBox").style.display = "none";
+        document.getElementById("newProdCategory").value = existing.id; showToast("القسم موجود مسبقاً وتم اختياره"); return;
       }
       const cat = { id: "cat_" + Date.now(), label: name, icon: "fa-tag" };
-      categories.push(cat);
-      persistLocalState();
-      if (db) db.ref("categories/" + cat.id).set(cat).catch(() => showToast("⚠️ تعذر حفظ القسم سحابياً"));
-      inp.value = "";
-      document.getElementById("inlineNewCategoryBox").style.display = "none";
-      renderCategories();
-      renderAdminCategoriesList();
+      categories.push(cat); persistLocalState();
+      if (db) db.ref("categories/" + cat.id).set(cat).catch(() => {});
+      inp.value = ""; document.getElementById("inlineNewCategoryBox").style.display = "none";
+      renderCategories(); renderAdminCategoriesList();
       document.getElementById("newProdCategory").value = cat.id;
       showToast("تم إضافة القسم: " + name);
     }
+
     function selectCategory(id) { currentCategory = id; renderCategories(); renderProducts(); }
     function resetFilters() { currentCategory = "all"; document.getElementById("searchInput").value = ""; renderCategories(); renderProducts(); }
     function scrollToProducts() { document.getElementById("productsSection").scrollIntoView({ behavior: "smooth" }); }
@@ -1024,7 +1006,7 @@
     let barrelAngle = 0, isDragging = false, startX = 0, dragMoved = false, featuredBarrelCount = 0;
 
     function buildBarrelItems() {
-      const items = products.filter(p => Boolean(p.featured) && p.variants && p.variants[0] && p.variants[0].img).map(p => ({ prodId: p.id, img: p.variants[0].img, label: p.title }));
+      const items = products.filter(p => Boolean(p.featured) && p.variants?.[0]?.img).map(p => ({ prodId: p.id, img: p.variants[0].img, label: p.title }));
       featuredBarrelCount = items.length;
       if (!items.length) {
         barrelRing.style.transform = "none"; barrelRing.style.width = "100%"; barrelRing.style.height = "100%";
@@ -1036,11 +1018,14 @@
       barrelRing.innerHTML = items.map((item, i) => `
         <div class="barrel-item" style="transform: rotateY(${i * step}deg) translateZ(${radius}px);" onclick="if(!dragMoved) openProductById('${item.prodId}', 0)">
           <img src="${item.img}" alt="${item.label}" /><div class="barrel-item-label">${item.label}</div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
+
     function startBarrelLoop() {
-      function loop() { if (featuredBarrelCount > 0 && !isDragging) { barrelAngle -= 0.35; barrelRing.style.transform = `rotateX(-5deg) rotateY(${barrelAngle}deg)`; } requestAnimationFrame(loop); }
+      function loop() {
+        if (featuredBarrelCount > 0 && !isDragging) { barrelAngle -= 0.35; barrelRing.style.transform = `rotateX(-5deg) rotateY(${barrelAngle}deg)`; }
+        requestAnimationFrame(loop);
+      }
       requestAnimationFrame(loop);
       barrelStage.addEventListener("pointerdown", e => { isDragging = true; dragMoved = false; startX = e.clientX; });
       window.addEventListener("pointermove", e => { if (!isDragging) return; const d = e.clientX - startX; if (Math.abs(d) > 4) dragMoved = true; barrelAngle += d * 0.45; startX = e.clientX; });
@@ -1051,24 +1036,20 @@
       const grid = document.getElementById("productsGrid");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const filtered = products.filter(p => (currentCategory === "all" || p.category === currentCategory) && (!q || p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q)));
-      if (!filtered.length) { grid.innerHTML = `<div class="empty-store-box">لا توجد منتجات في هذا القسم حالياً.</div>`; }
+      if (!filtered.length) grid.innerHTML = `<div class="empty-store-box">لا توجد منتجات في هذا القسم حالياً.</div>`;
       else {
         grid.innerHTML = filtered.map(p => {
-          const cover = (p.variants && p.variants[0] && p.variants[0].img) || "";
+          const cover = p.variants?.[0]?.img || "";
           const isPromo = /برومو|promo|خصم|تخفيض/i.test(p.badge || "");
-          return `
-            <article class="product-card" onclick="openProductById('${p.id}', 0)">
-              ${p.badge ? `<span class="card-badge ${isPromo ? 'promo' : ''}">${p.badge}</span>` : ""}
-              <div class="card-img-wrap">${cover ? `<img src="${cover}" alt="${p.title}" loading="lazy" />` : ""}</div>
-              <div>
-                <h3 class="card-title">${p.title}</h3>
-                <div class="card-footer">
-                  <div class="card-price">${Number(p.price).toLocaleString("fr-DZ")} <small>دج</small></div>
-                  <button class="card-cart-btn" type="button"><i class="fa-solid fa-bag-shopping"></i></button>
-                </div>
+          return `<article class="product-card" onclick="openProductById('${p.id}', 0)">
+            ${p.badge ? `<span class="card-badge ${isPromo ? 'promo' : ''}">${p.badge}</span>` : ""}
+            <div class="card-img-wrap">${cover ? `<img src="${cover}" alt="${p.title}" loading="lazy" />` : ""}</div>
+            <div><h3 class="card-title">${p.title}</h3>
+              <div class="card-footer"><div class="card-price">${Number(p.price).toLocaleString("fr-DZ")} <small>دج</small></div>
+                <button class="card-cart-btn" type="button"><i class="fa-solid fa-bag-shopping"></i></button>
               </div>
-            </article>
-          `;
+            </div>
+          </article>`;
         }).join("");
       }
       buildBarrelItems();
@@ -1077,8 +1058,7 @@
     function openProductById(id, vIdx = 0) {
       const prod = products.find(p => p.id === id);
       if (!prod) return;
-      activeProduct = prod; selectedVariantIdx = vIdx; orderQty = 1; deliveryType = "home";
-      selectedCustomChoice = "";
+      activeProduct = prod; selectedVariantIdx = vIdx; orderQty = 1; deliveryType = "home"; selectedCustomChoice = "";
       document.getElementById("modalProdTitle").textContent = prod.title;
       document.getElementById("modalProdDesc").textContent = prod.desc || "";
       document.getElementById("qtyValue").textContent = "1";
@@ -1091,114 +1071,63 @@
       const vars = activeProduct.variants || [];
       const activeV = vars[selectedVariantIdx] || vars[0];
       const mainImg = document.getElementById("modalMainImg");
-      if (activeV && activeV.img) { mainImg.src = activeV.img; mainImg.style.display = "block"; } else mainImg.style.display = "none";
+      if (activeV?.img) { mainImg.src = activeV.img; mainImg.style.display = "block"; } else mainImg.style.display = "none";
       document.getElementById("modalThumbsRow").innerHTML = vars.filter(v => v.img).map((v, i) => `
-        <button type="button" class="thumb-btn ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectVariant(${i})"><img src="${v.img}" alt="" /></button>
-      `).join("");
+        <button type="button" class="thumb-btn ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectVariant(${i})"><img src="${v.img}" alt="" /></button>`).join("");
       document.getElementById("modalVariantsStrip").innerHTML = vars.map((v, i) => `
         <button type="button" class="variant-chip ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectVariant(${i})">
           <span class="variant-dot" style="background:${v.hex || '#1d4ed8'}"></span><span>${v.colorName || ('لون ' + (i + 1))}</span>
-        </button>
-      `).join("");
+        </button>`).join("");
     }
     function selectVariant(i) { selectedVariantIdx = i; renderModalVariants(); }
 
     function renderModalCustomOptions() {
       const box = document.getElementById("modalCustomOptionsBox");
-      const choices = (activeProduct && activeProduct.customChoices) || [];
-      if (!choices.length) {
-        box.style.display = "none";
-        selectedCustomChoice = "";
-        return;
-      }
+      const choices = activeProduct?.customChoices || [];
+      if (!choices.length) { box.style.display = "none"; selectedCustomChoice = ""; return; }
       box.style.display = "block";
       document.getElementById("modalCustomOptionLabel").textContent = activeProduct.customOptionTitle || "اختر المواصفة";
       document.getElementById("modalCustomChoicesStrip").innerHTML = choices.map(choice => `
-        <button type="button" class="variant-chip ${choice === selectedCustomChoice ? 'active' : ''}" onclick="selectCustomChoice('${choice.replace(/'/g, "\\'")}')">${choice}</button>
-      `).join("");
+        <button type="button" class="variant-chip ${choice === selectedCustomChoice ? 'active' : ''}" onclick="selectCustomChoice('${choice.replace(/'/g, "\\'")}')">${choice}</button>`).join("");
     }
     function selectCustomChoice(choice) { selectedCustomChoice = choice; renderModalCustomOptions(); }
     function closeProductModal() { document.getElementById("productModal").classList.remove("open"); }
 
     function initWilayas() {
-      const wSel = document.getElementById("wilayaSelect");
-      const dSel = document.getElementById("dairaSelect");
-      const cSel = document.getElementById("communeSelect");
-      const prevWilaya = wSel.value;
-      const prevDaira = dSel.value;
-      const prevCommune = cSel.value;
-
+      const wSel = document.getElementById("wilayaSelect"), dSel = document.getElementById("dairaSelect"), cSel = document.getElementById("communeSelect");
+      const prevWilaya = wSel.value, prevDaira = dSel.value, prevCommune = cSel.value;
       if (!wilayasData.length) {
         wSel.innerHTML = `<option value="">بانتظار تحميل الولايات...</option>`;
-        dSel.innerHTML = `<option value="">اختر الدائرة...</option>`;
-        cSel.innerHTML = `<option value="">اختر البلدية...</option>`;
-        dSel.disabled = true;
-        cSel.disabled = true;
-        return;
+        dSel.innerHTML = `<option value="">اختر الدائرة...</option>`; cSel.innerHTML = `<option value="">اختر البلدية...</option>`;
+        dSel.disabled = true; cSel.disabled = true; return;
       }
-
-      wSel.innerHTML = `<option value="">اختر الولاية (${wilayasData.length}) *</option>` +
-        wilayasData.map(w => `<option value="${w.code}">${w.name}</option>`).join("");
-
-      if (prevWilaya && wilayasData.some(w => w.code === prevWilaya)) {
-        wSel.value = prevWilaya;
-        onWilayaChange(prevDaira, prevCommune);
-      } else {
-        dSel.innerHTML = `<option value="">اختر الدائرة...</option>`;
-        cSel.innerHTML = `<option value="">اختر البلدية...</option>`;
-        dSel.disabled = true;
-        cSel.disabled = true;
-      }
+      wSel.innerHTML = `<option value="">اختر الولاية (${wilayasData.length}) *</option>` + wilayasData.map(w => `<option value="${w.code}">${w.name}</option>`).join("");
+      if (prevWilaya && wilayasData.some(w => w.code === prevWilaya)) { wSel.value = prevWilaya; onWilayaChange(prevDaira, prevCommune); }
+      else { dSel.innerHTML = `<option value="">اختر الدائرة...</option>`; cSel.innerHTML = `<option value="">اختر البلدية...</option>`; dSel.disabled = true; cSel.disabled = true; }
     }
 
     function onWilayaChange(restoreDaira = "", restoreCommune = "") {
       const code = document.getElementById("wilayaSelect").value;
-      const dairaSel = document.getElementById("dairaSelect");
-      const communeSel = document.getElementById("communeSelect");
-      communeSel.innerHTML = `<option value="">اختر البلدية...</option>`;
-      communeSel.disabled = true;
-
+      const dairaSel = document.getElementById("dairaSelect"), communeSel = document.getElementById("communeSelect");
+      communeSel.innerHTML = `<option value="">اختر البلدية...</option>`; communeSel.disabled = true;
       const w = wilayasData.find(x => x.code === code);
-      if (!w || !w.dairas) {
-        dairaSel.innerHTML = `<option value="">اختر الدائرة...</option>`;
-        dairaSel.disabled = true;
-        updateSummary();
-        return;
-      }
-
+      if (!w?.dairas) { dairaSel.innerHTML = `<option value="">اختر الدائرة...</option>`; dairaSel.disabled = true; updateSummary(); return; }
       const dairaNames = Object.keys(w.dairas);
-      dairaSel.innerHTML = `<option value="">اختر الدائرة (${dairaNames.length}) *</option>` +
-        dairaNames.map(d => `<option value="${d}">${d}</option>`).join("");
+      dairaSel.innerHTML = `<option value="">اختر الدائرة (${dairaNames.length}) *</option>` + dairaNames.map(d => `<option value="${d}">${d}</option>`).join("");
       dairaSel.disabled = false;
-
-      if (restoreDaira && dairaNames.includes(restoreDaira)) {
-        dairaSel.value = restoreDaira;
-        onDairaChange(restoreCommune);
-      } else if (dairaNames.length === 1) {
-        dairaSel.value = dairaNames[0];
-        onDairaChange(restoreCommune);
-      }
+      if (restoreDaira && dairaNames.includes(restoreDaira)) { dairaSel.value = restoreDaira; onDairaChange(restoreCommune); }
+      else if (dairaNames.length === 1) { dairaSel.value = dairaNames[0]; onDairaChange(restoreCommune); }
       updateSummary();
     }
 
     function onDairaChange(restoreCommune = "") {
-      const code = document.getElementById("wilayaSelect").value;
-      const dairaName = document.getElementById("dairaSelect").value;
+      const code = document.getElementById("wilayaSelect").value, dairaName = document.getElementById("dairaSelect").value;
       const communeSel = document.getElementById("communeSelect");
-
-      if (!dairaName) {
-        communeSel.innerHTML = `<option value="">اختر البلدية...</option>`;
-        communeSel.disabled = true;
-        updateSummary();
-        return;
-      }
-
+      if (!dairaName) { communeSel.innerHTML = `<option value="">اختر البلدية...</option>`; communeSel.disabled = true; updateSummary(); return; }
       const w = wilayasData.find(x => x.code === code);
-      const communes = (w && w.dairas && w.dairas[dairaName]) ? w.dairas[dairaName] : [];
-      communeSel.innerHTML = `<option value="">اختر البلدية (${communes.length}) *</option>` +
-        communes.map(c => `<option value="${c}">${c}</option>`).join("");
+      const communes = w?.dairas?.[dairaName] || [];
+      communeSel.innerHTML = `<option value="">اختر البلدية (${communes.length}) *</option>` + communes.map(c => `<option value="${c}">${c}</option>`).join("");
       communeSel.disabled = false;
-
       if (restoreCommune && communes.includes(restoreCommune)) communeSel.value = restoreCommune;
       else if (communes.length === 1) communeSel.value = communes[0];
       updateSummary();
@@ -1217,9 +1146,7 @@
       const unit = Number(activeProduct.price) || 0;
       document.getElementById("modalProdPrice").textContent = formatDZD(unit);
       const w = wilayasData.find(x => x.code === document.getElementById("wilayaSelect").value);
-      const dairaName = document.getElementById("dairaSelect").value;
-      const communeName = document.getElementById("communeSelect").value;
-      const shipping = w ? getEffectiveShippingRate(w, dairaName, communeName, deliveryType) : 0;
+      const shipping = w ? getEffectiveShippingRate(w, document.getElementById("dairaSelect").value, document.getElementById("communeSelect").value, deliveryType) : 0;
       document.getElementById("sumQty").textContent = orderQty;
       document.getElementById("sumSubtotal").textContent = formatDZD(unit * orderQty);
       document.getElementById("sumShipping").textContent = w ? formatDZD(shipping) : "اختر الولاية";
@@ -1230,65 +1157,37 @@
       e.preventDefault();
       if (!activeProduct) return;
       const hasCustomChoices = Array.isArray(activeProduct.customChoices) && activeProduct.customChoices.length > 0;
-      if (hasCustomChoices && !selectedCustomChoice) {
-        showToast("⚠️ يرجى اختيار: " + (activeProduct.customOptionTitle || "أحد الخيارات"));
-        return;
-      }
-
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
+      if (hasCustomChoices && !selectedCustomChoice) { showToast("⚠️ يرجى اختيار: " + (activeProduct.customOptionTitle || "أحد الخيارات")); return; }
+      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
       const w = wilayasData.find(x => x.code === document.getElementById("wilayaSelect").value);
-      const daira = document.getElementById("dairaSelect").value;
-      const commune = document.getElementById("communeSelect").value;
-      if (!name || !phone || !w || !daira || !commune) {
-        showToast("⚠️ يرجى ملء جميع الحقول والولاية والدائرة والبلدية");
-        return;
-      }
-
+      const daira = document.getElementById("dairaSelect").value, commune = document.getElementById("communeSelect").value;
+      if (!name || !phone || !w || !daira || !commune) { showToast("⚠️ يرجى ملء جميع الحقول والولاية والدائرة والبلدية"); return; }
       const shipping = getEffectiveShippingRate(w, daira, commune, deliveryType);
-      const total = (Number(activeProduct.price) * orderQty) + shipping;
-      const chosenVariant = (activeProduct.variants && activeProduct.variants[selectedVariantIdx]) || { colorName: "قياسي", img: "" };
-      const optionSummary = hasCustomChoices ? `${activeProduct.customOptionTitle || "الاختيار"}: ${selectedCustomChoice}` : "";
-
+      const chosenVariant = activeProduct.variants?.[selectedVariantIdx] || { colorName: "قياسي", img: "" };
       const newOrder = {
         id: "WP-" + Date.now().toString().slice(-6),
         product: activeProduct.title,
-        productImg: chosenVariant.img || (activeProduct.variants && activeProduct.variants[0] && activeProduct.variants[0].img) || "",
+        productImg: chosenVariant.img || activeProduct.variants?.[0]?.img || "",
         color: chosenVariant.colorName,
-        model: optionSummary,
-        qty: orderQty,
-        customerName: name,
-        phone,
-        wilaya: w.name,
-        daira,
-        commune,
+        model: hasCustomChoices ? `${activeProduct.customOptionTitle || "الاختيار"}: ${selectedCustomChoice}` : "",
+        qty: orderQty, customerName: name, phone, wilaya: w.name, daira, commune,
         delivery: deliveryType === "home" ? "للمنزل" : "مكتب التوصيل",
-        shippingCost: shipping,
-        status: "seen",
-        createdAt: Date.now(),
-        total
+        shippingCost: shipping, status: "seen", createdAt: Date.now(),
+        total: (Number(activeProduct.price) * orderQty) + shipping
       };
-
-      orders.unshift(newOrder);
-      seenStatusMap[newOrder.id] = "seen";
+      orders.unshift(newOrder); seenStatusMap[newOrder.id] = "seen";
       localStorage.setItem("wp_last_track_phone", phone);
-      persistLocalState();
-      updateOrdersBadge();
-      if (db) {
-        db.ref("orders/" + newOrder.id).set(newOrder).catch(() => showToast("⚠️ تعذر حفظ الطلب سحابياً، تحقق من اتصال Firebase"));
-      }
-
+      persistLocalState(); updateOrdersBadge();
+      if (db) db.ref("orders/" + newOrder.id).set(newOrder).catch(() => {});
       document.getElementById("orderForm").reset();
-      initWilayas();
-      closeProductModal();
+      orderQty = 1; document.getElementById("qtyValue").textContent = "1";
+      initWilayas(); closeProductModal();
       showToast("🙏 شكراً جزيلاً على طلبك! يمكنك تتبعه من أيقونة التتبع.");
     }
 
-    /* Admin */
     function openAdminModal() {
       renderCustomChoiceSlots(); renderColorSlots(); renderAdminProductsList(); renderAdminOrders(); renderAdminCategoriesList(); initShippingEditor(); renderAdminSettings();
-      switchAdminTab("add");
-      document.getElementById("adminModal").classList.add("open");
+      switchAdminTab("add"); document.getElementById("adminModal").classList.add("open");
     }
     function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
     function switchAdminTab(tab) {
@@ -1301,21 +1200,15 @@
     function renderCustomChoiceSlots() {
       document.getElementById("customChoiceSlotsList").innerHTML = draftChoices.map((val, i) => `
         <div class="choice-row-item">
-          <input type="text" value="${val.replace(/"/g, '"')}" oninput="draftChoices[${i}]=this.value" placeholder="اختيار ${i + 1}" />
+          <input type="text" value="${String(val || "").replace(/"/g, "&quot;")}" oninput="draftChoices[${i}]=this.value" placeholder="اختيار ${i + 1}" />
           ${draftChoices.length > 1 ? `<button type="button" onclick="removeCustomChoiceSlot(${i})" style="border:none; background:var(--danger); color:#fff; border-radius:7px; width:26px; height:28px; font-size:11px; cursor:pointer;">×</button>` : ""}
-        </div>
-      `).join("");
+        </div>`).join("");
     }
     function addCustomChoiceSlot() { draftChoices.push(""); renderCustomChoiceSlots(); }
-    function removeCustomChoiceSlot(i) { if (draftChoices.length <= 1) return; draftChoices.splice(i, 1); renderCustomChoiceSlots(); }
-
-    function addColorSlot() {
-      if (draftSlots.length >= 10) { showToast("⚠️ الحد الأقصى 10 ألوان وصور"); return; }
-      draftSlots.push({ colorName: "لون " + (draftSlots.length + 1), hex: "#182032", img: "" });
-      renderColorSlots();
-    }
-    function setSlotAsCover(i) { if (i <= 0 || i >= draftSlots.length) return; const [item] = draftSlots.splice(i, 1); draftSlots.unshift(item); renderColorSlots(); }
-    function removeSlot(i) { if (draftSlots.length <= 1) return; draftSlots.splice(i, 1); renderColorSlots(); }
+    function removeCustomChoiceSlot(i) { if (draftChoices.length > 1) { draftChoices.splice(i, 1); renderCustomChoiceSlots(); } }
+    function addColorSlot() { if (draftSlots.length >= 10) { showToast("⚠️ الحد الأقصى 10 ألوان وصور"); return; } draftSlots.push({ colorName: "لون " + (draftSlots.length + 1), hex: "#182032", img: "" }); renderColorSlots(); }
+    function setSlotAsCover(i) { if (i > 0 && i < draftSlots.length) { const [item] = draftSlots.splice(i, 1); draftSlots.unshift(item); renderColorSlots(); } }
+    function removeSlot(i) { if (draftSlots.length > 1) { draftSlots.splice(i, 1); renderColorSlots(); } }
 
     function compressFile(file) {
       return new Promise(resolve => {
@@ -1334,13 +1227,12 @@
         reader.readAsDataURL(file);
       });
     }
-    async function onSlotFileChange(i, e) { const f = e.target.files && e.target.files[0]; if (!f) return; draftSlots[i].img = await compressFile(f); renderColorSlots(); }
+    async function onSlotFileChange(i, e) { const f = e.target.files?.[0]; if (f) { draftSlots[i].img = await compressFile(f); renderColorSlots(); } }
 
     function renderColorSlots() {
       document.getElementById("colorSlotsGrid").innerHTML = draftSlots.map((s, i) => `
         <div class="color-slot-card ${i === 0 ? 'cover-slot' : ''}">
-          <div class="color-slot-top">
-            <span>${i === 0 ? 'واجهة (1)' : 'لون ' + (i + 1)}</span>
+          <div class="color-slot-top"><span>${i === 0 ? 'واجهة (1)' : 'لون ' + (i + 1)}</span>
             <div style="display:flex; gap:3px;">
               ${i > 0 ? `<button type="button" onclick="setSlotAsCover(${i})" style="border:none; background:var(--royal-blue); color:#fff; border-radius:5px; padding:1px 5px; font-size:9px; cursor:pointer;">1</button>` : ""}
               ${draftSlots.length > 1 ? `<button type="button" onclick="removeSlot(${i})" style="border:none; background:var(--danger); color:#fff; border-radius:5px; padding:1px 5px; font-size:9px; cursor:pointer;">×</button>` : ""}
@@ -1352,182 +1244,124 @@
             <input type="text" value="${s.colorName}" oninput="draftSlots[${i}].colorName=this.value" style="flex:1; height:24px; border:1px solid var(--border-light); border-radius:6px; padding:0 5px; font-size:10.5px;" />
           </div>
           <input type="file" accept="image/*" onchange="onSlotFileChange(${i}, event)" style="width:100%; font-size:9.5px;" />
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     function startEditProduct(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      editingProductId = p.id;
-      document.getElementById("editingBanner").style.display = "flex";
-      document.getElementById("publishProdBtn").textContent = "حفظ التعديلات";
-      document.getElementById("newProdTitle").value = p.title;
-      document.getElementById("newProdPrice").value = p.price;
-      document.getElementById("inlineNewCategoryBox").style.display = "none";
-      document.getElementById("newProdCategory").value = p.category;
-      document.getElementById("newProdBadge").value = p.badge || "";
-      document.getElementById("newProdDesc").value = p.desc || "";
-      document.getElementById("newProdFeatured").checked = Boolean(p.featured);
-      document.getElementById("customOptionTitleInput").value = p.customOptionTitle || "";
-      draftChoices = (p.customChoices && p.customChoices.length) ? [...p.customChoices] : ["", "", ""];
-      while (draftChoices.length < 3) draftChoices.push("");
-      draftSlots = (p.variants && p.variants.length) ? JSON.parse(JSON.stringify(p.variants)) : [{ colorName: "أساسي", hex: "#1d4ed8", img: "" }];
+      const p = products.find(x => x.id === id); if (!p) return;
+      editingProductId = p.id; document.getElementById("editingBanner").style.display = "flex"; document.getElementById("publishProdBtn").textContent = "حفظ التعديلات";
+      document.getElementById("newProdTitle").value = p.title; document.getElementById("newProdPrice").value = p.price;
+      document.getElementById("inlineNewCategoryBox").style.display = "none"; document.getElementById("newProdCategory").value = p.category;
+      document.getElementById("newProdBadge").value = p.badge || ""; document.getElementById("newProdDesc").value = p.desc || "";
+      document.getElementById("newProdFeatured").checked = Boolean(p.featured); document.getElementById("customOptionTitleInput").value = p.customOptionTitle || "";
+      draftChoices = p.customChoices?.length ? [...p.customChoices] : ["", "", ""]; while (draftChoices.length < 3) draftChoices.push("");
+      draftSlots = p.variants?.length ? JSON.parse(JSON.stringify(p.variants)) : [{ colorName: "أساسي", hex: "#1d4ed8", img: "" }];
       renderCustomChoiceSlots(); renderColorSlots();
     }
 
     function cancelEditProduct() {
-      editingProductId = null;
-      document.getElementById("editingBanner").style.display = "none";
-      document.getElementById("publishProdBtn").textContent = "نشر المنتج الآن";
-      document.getElementById("newProdTitle").value = ""; document.getElementById("newProdPrice").value = "";
-      document.getElementById("inlineNewCategoryBox").style.display = "none";
-      document.getElementById("inlineNewCatNameInput").value = "";
-      document.getElementById("newProdBadge").value = ""; document.getElementById("newProdDesc").value = "";
-      document.getElementById("newProdFeatured").checked = false;
-      document.getElementById("customOptionTitleInput").value = "";
-      draftChoices = ["", "", ""];
-      draftSlots = [{ colorName: "أساسي", hex: "#1d4ed8", img: "" }];
+      editingProductId = null; document.getElementById("editingBanner").style.display = "none"; document.getElementById("publishProdBtn").textContent = "نشر المنتج الآن";
+      ["newProdTitle", "newProdPrice", "inlineNewCatNameInput", "newProdBadge", "newProdDesc", "customOptionTitleInput"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("inlineNewCategoryBox").style.display = "none"; document.getElementById("newProdFeatured").checked = false;
+      draftChoices = ["", "", ""]; draftSlots = [{ colorName: "أساسي", hex: "#1d4ed8", img: "" }];
       renderCustomChoiceSlots(); renderColorSlots();
     }
 
     function saveProductForm() {
-      const title = document.getElementById("newProdTitle").value.trim();
-      const price = Number(document.getElementById("newProdPrice").value);
-      const category = document.getElementById("newProdCategory").value;
-      const badge = document.getElementById("newProdBadge").value.trim();
-      const desc = document.getElementById("newProdDesc").value.trim();
-      const featured = document.getElementById("newProdFeatured").checked;
+      const title = document.getElementById("newProdTitle").value.trim(), price = Number(document.getElementById("newProdPrice").value);
+      const category = document.getElementById("newProdCategory").value, badge = document.getElementById("newProdBadge").value.trim();
+      const desc = document.getElementById("newProdDesc").value.trim(), featured = document.getElementById("newProdFeatured").checked;
       const customOptionTitle = document.getElementById("customOptionTitleInput").value.trim();
-      const customChoices = draftChoices.map(c => c.trim()).filter(Boolean);
-      const validVariants = draftSlots.filter(s => s.img).slice(0, 10);
-
+      const customChoices = draftChoices.map(c => c.trim()).filter(Boolean), validVariants = draftSlots.filter(s => s.img).slice(0, 10);
       if (!category || category === "__add_new_cat__") { showToast("يرجى اختيار قسم أو حفظ القسم الجديد أولاً"); return; }
       if (!title || !price || !validVariants.length) { showToast("أدخل الاسم والسعر وأضف صورة واحدة على الأقل"); return; }
-
       if (editingProductId) {
         const idx = products.findIndex(x => x.id === editingProductId);
         if (idx !== -1) {
           const updatedProd = { ...products[idx], title, price, category, badge, desc, featured, customOptionTitle, customChoices, variants: validVariants };
           products[idx] = updatedProd;
-          if (db) db.ref("products/" + editingProductId).set(updatedProd).catch(() => showToast("⚠️ تعذر حفظ التعديل سحابياً"));
+          if (db) db.ref("products/" + editingProductId).set(updatedProd).catch(() => {});
         }
         showToast("تم حفظ التعديلات");
       } else {
         const prod = { id: "prod_" + Date.now(), title, price, category, badge, desc, featured, customOptionTitle, customChoices, variants: validVariants };
         products.unshift(prod);
-        if (db) db.ref("products/" + prod.id).set(prod).catch(() => showToast("⚠️ تعذر نشر المنتج سحابياً"));
+        if (db) db.ref("products/" + prod.id).set(prod).catch(() => {});
         showToast("تم نشر المنتج");
       }
-
-      persistLocalState();
-      cancelEditProduct(); renderAdminProductsList(); renderProducts();
+      persistLocalState(); cancelEditProduct(); renderAdminProductsList(); renderProducts();
     }
 
     function toggleProductFeatured(id) {
-      const idx = products.findIndex(p => p.id === id);
-      if (idx === -1) return;
-      const nextVal = !Boolean(products[idx].featured);
-      products[idx].featured = nextVal;
-      persistLocalState();
-      if (db) db.ref("products/" + id + "/featured").set(nextVal).catch(() => showToast("⚠️ تعذر تحديث حالة العرض سحابياً"));
-      renderAdminProductsList();
-      buildBarrelItems();
+      const idx = products.findIndex(p => p.id === id); if (idx === -1) return;
+      const nextVal = !Boolean(products[idx].featured); products[idx].featured = nextVal;
+      persistLocalState(); if (db) db.ref("products/" + id + "/featured").set(nextVal).catch(() => {});
+      renderAdminProductsList(); buildBarrelItems();
       showToast(nextVal ? "تمت إضافة المنتج إلى أبرز منتجاتنا" : "تمت إزالة المنتج من أبرز منتجاتنا");
     }
 
     function renderAdminProductsList() {
       document.getElementById("adminProductsList").innerHTML = products.map(p => `
         <div class="prod-row-admin">
-          <div style="font-size:11.5px; font-weight:800;">
-            ${p.title} — <span style="color:var(--royal-blue);">${formatDZD(p.price)}</span>
-            ${p.badge ? `<span style="background:var(--royal-blue-soft); color:var(--royal-blue); padding:1px 6px; border-radius:6px; font-size:10px; margin-right:4px;">${p.badge}</span>` : ""}
-            ${p.featured ? `<span style="background:rgba(200, 138, 43, 0.16); color:#92400e; padding:1px 6px; border-radius:6px; font-size:10px; margin-right:4px;">⭐ أبرز</span>` : ""}
-          </div>
+          <div style="font-size:11.5px; font-weight:800;">${p.title} — <span style="color:var(--royal-blue);">${formatDZD(p.price)}</span></div>
           <div style="display:flex; gap:5px;">
-            <button type="button" onclick="toggleProductFeatured('${p.id}')" title="تفعيل/إلغاء في أبرز منتجاتنا" style="background:${p.featured ? 'var(--warm-gold)' : 'var(--bg-surface)'}; color:${p.featured ? '#fff' : 'var(--text-secondary)'}; border:1px solid var(--border-light); border-radius:7px; padding:4px 7px; font-size:10.5px; cursor:pointer;"><i class="fa-solid fa-star"></i></button>
+            <button type="button" onclick="toggleProductFeatured('${p.id}')" style="background:${p.featured ? 'var(--warm-gold)' : 'var(--bg-surface)'}; color:${p.featured ? '#fff' : 'var(--text-secondary)'}; border:1px solid var(--border-light); border-radius:7px; padding:4px 7px; font-size:10.5px; cursor:pointer;"><i class="fa-solid fa-star"></i></button>
             <button type="button" onclick="startEditProduct('${p.id}')" style="background:var(--royal-blue); color:#fff; border:none; border-radius:7px; padding:4px 8px; font-size:10.5px; cursor:pointer;">تعديل</button>
             <button type="button" onclick="deleteProduct('${p.id}')" style="background:var(--danger); color:#fff; border:none; border-radius:7px; padding:4px 8px; font-size:10.5px; cursor:pointer;">حذف</button>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     function deleteProduct(id) {
-      products = products.filter(p => p.id !== id);
-      persistLocalState();
-      if (db) db.ref("products/" + id).remove().catch(() => showToast("⚠️ تعذر حذف المنتج سحابياً"));
+      products = products.filter(p => p.id !== id); persistLocalState();
+      if (db) db.ref("products/" + id).remove().catch(() => {});
       if (editingProductId === id) cancelEditProduct();
       renderAdminProductsList(); renderProducts();
     }
 
     function updateOrderStatus(orderId, statusKey) {
-      const idx = orders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
-      orders[idx].status = statusKey;
-      persistLocalState();
-      updateOrdersBadge();
-      if (db) db.ref("orders/" + orderId + "/status").set(statusKey).catch(() => showToast("⚠️ تعذر تحديث حالة الطلب سحابياً"));
+      const idx = orders.findIndex(o => o.id === orderId); if (idx === -1) return;
+      orders[idx].status = statusKey; persistLocalState(); updateOrdersBadge();
+      if (db) db.ref("orders/" + orderId + "/status").set(statusKey).catch(() => {});
       showToast("تم تحديث حالة الطلب: " + getStatusInfo(statusKey).label);
       if (document.getElementById("trackModal").classList.contains("open")) runOrderTracking();
     }
 
     function renderAdminOrders() {
       document.getElementById("adminOrdersCount").textContent = orders.length;
-      document.getElementById("adminOrdersList").innerHTML = orders.length ? orders.map(o => {
-        const curStatus = o.status || "seen";
-        return `
-          <div class="order-card-admin">
-            ${o.productImg ? `<img src="${o.productImg}" alt="" onerror="this.style.display='none'" />` : `<div class="order-thumb-fallback"><i class="fa-solid fa-box"></i></div>`}
-            <div style="flex:1; font-size:11.5px;">
-              <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);">
-                <span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span>
-              </div>
-              <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
-              <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • دائرة: ${o.daira} • بلدية: ${o.commune} (${o.delivery})</div>
-              <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
-                ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === curStatus ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
-              </select>
-            </div>
-            <button type="button" onclick="deleteOrder('${o.id}')" style="background:var(--danger); color:#fff; border:none; border-radius:7px; padding:4px 8px; font-size:10.5px; cursor:pointer;">×</button>
+      document.getElementById("adminOrdersList").innerHTML = orders.length ? orders.map(o => `
+        <div class="order-card-admin">
+          ${o.productImg ? `<img src="${o.productImg}" alt="" onerror="this.style.display='none'" />` : `<div class="order-thumb-fallback"><i class="fa-solid fa-box"></i></div>`}
+          <div style="flex:1; font-size:11.5px;">
+            <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);"><span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span></div>
+            <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
+            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • دائرة: ${o.daira} • بلدية: ${o.commune} (${o.delivery})</div>
+            <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
+              ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === (o.status || "seen") ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
+            </select>
           </div>
-        `;
-      }).join("") : `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:16px;">لا توجد طلبات بعد</div>`;
+          <button type="button" onclick="deleteOrder('${o.id}')" style="background:var(--danger); color:#fff; border:none; border-radius:7px; padding:4px 8px; font-size:10.5px; cursor:pointer;">×</button>
+        </div>`).join("") : `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:16px;">لا توجد طلبات بعد</div>`;
     }
 
     function deleteOrder(id) {
-      orders = orders.filter(o => o.id !== id);
-      delete seenStatusMap[id];
-      persistLocalState();
-      if (db) db.ref("orders/" + id).remove().catch(() => showToast("⚠️ تعذر حذف الطلب سحابياً"));
+      orders = orders.filter(o => o.id !== id); delete seenStatusMap[id]; persistLocalState();
+      if (db) db.ref("orders/" + id).remove().catch(() => {});
       updateOrdersBadge(); renderAdminOrders();
     }
 
     function addNewCategory() {
-      const name = document.getElementById("newCatNameInput").value.trim();
-      if (!name) return;
-      const existing = categories.find(c => c.id !== "all" && c.label.trim().toLowerCase() === name.toLowerCase());
-      if (existing) {
-        document.getElementById("newCatNameInput").value = "";
-        showToast("هذا القسم موجود مسبقاً");
-        return;
-      }
+      const name = document.getElementById("newCatNameInput").value.trim(); if (!name) return;
+      if (categories.some(c => c.id !== "all" && c.label.trim().toLowerCase() === name.toLowerCase())) { showToast("هذا القسم موجود مسبقاً"); return; }
       const cat = { id: "cat_" + Date.now(), label: name, icon: "fa-tag" };
-      categories.push(cat);
-      persistLocalState();
-      if (db) db.ref("categories/" + cat.id).set(cat).catch(() => showToast("⚠️ تعذر حفظ القسم سحابياً"));
-      document.getElementById("newCatNameInput").value = "";
-      renderCategories(); renderAdminCategoriesList();
-      showToast("تم إضافة القسم: " + name);
+      categories.push(cat); persistLocalState(); if (db) db.ref("categories/" + cat.id).set(cat).catch(() => {});
+      document.getElementById("newCatNameInput").value = ""; renderCategories(); renderAdminCategoriesList();
     }
     function deleteCategory(catId) {
       if (catId === "all") return;
-      categories = categories.filter(c => c.id !== catId);
-      if (currentCategory === catId) currentCategory = "all";
-      persistLocalState();
-      if (db) db.ref("categories/" + catId).remove().catch(() => showToast("⚠️ تعذر حذف القسم سحابياً"));
+      categories = categories.filter(c => c.id !== catId); if (currentCategory === catId) currentCategory = "all";
+      persistLocalState(); if (db) db.ref("categories/" + catId).remove().catch(() => {});
       renderCategories(); renderAdminCategoriesList(); renderProducts();
-      showToast("تم حذف القسم");
     }
     function renderAdminCategoriesList() {
       const defaultIds = new Set(DEFAULT_CATEGORIES.map(c => c.id));
@@ -1535,315 +1369,161 @@
         <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-cream); border:1px solid var(--border-light); border-radius:10px; padding:8px; font-size:12px; font-weight:800;">
           <span>${c.label}</span>
           ${!defaultIds.has(c.id) ? `<button type="button" onclick="deleteCategory('${c.id}')" style="background:var(--danger); color:#fff; border:none; border-radius:7px; padding:3px 8px; font-size:10.5px; cursor:pointer;">حذف</button>` : `<span style="font-size:10px; color:var(--text-muted);">أساسي</span>`}
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
-    /* DHD Express API & Per-Wilaya / Per-Daira / Per-Commune Pricing Editor */
     function initShippingEditor() {
       const tokenInput = document.getElementById("dhdApiTokenInput");
       if (tokenInput) tokenInput.value = dhdApiToken;
-      const sel = document.getElementById("shippingWilayaSelect");
-      const prevCode = sel.value;
-
-      if (!wilayasData.length) {
-        sel.innerHTML = `<option value="">لم يتم تحميل الولايات بعد</option>`;
-        document.getElementById("shippingDairaSelect").innerHTML = `<option value="">لا توجد دوائر</option>`;
-        document.getElementById("shippingCommuneSelect").innerHTML = `<option value="">لا توجد بلديات</option>`;
-        return;
-      }
-
+      const sel = document.getElementById("shippingWilayaSelect"), prevCode = sel.value;
+      if (!wilayasData.length) { sel.innerHTML = `<option value="">لم يتم تحميل الولايات بعد</option>`; return; }
       sel.innerHTML = wilayasData.map(w => `<option value="${w.code}">${w.name}</option>`).join("");
       if (prevCode && wilayasData.some(w => w.code === prevCode)) sel.value = prevCode;
       loadShippingEditor();
     }
-
     function loadShippingEditor() {
-      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      if (!w) return;
-      document.getElementById("editHomePrice").value = w.home;
-      document.getElementById("editOfficePrice").value = w.office;
-
+      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
+      document.getElementById("editHomePrice").value = w.home; document.getElementById("editOfficePrice").value = w.office;
       const dairaNames = Object.keys(w.dairas || {});
-      const dairaSel = document.getElementById("shippingDairaSelect");
-      dairaSel.innerHTML = dairaNames.length
-        ? dairaNames.map(d => `<option value="${d}">دائرة: ${d}</option>`).join("")
-        : `<option value="">لا توجد دوائر</option>`;
+      document.getElementById("shippingDairaSelect").innerHTML = dairaNames.length ? dairaNames.map(d => `<option value="${d}">دائرة: ${d}</option>`).join("") : `<option value="">لا توجد دوائر</option>`;
       onShippingEditorDairaChange();
     }
-
     function onShippingEditorDairaChange() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
       const dairaName = document.getElementById("shippingDairaSelect").value;
-      const dHomeInp = document.getElementById("editDairaHomePrice");
-      const dOfficeInp = document.getElementById("editDairaOfficePrice");
-      if (w && dairaName && w.dairaPrices && w.dairaPrices[dairaName]) {
-        dHomeInp.value = w.dairaPrices[dairaName].home !== undefined ? w.dairaPrices[dairaName].home : "";
-        dOfficeInp.value = w.dairaPrices[dairaName].office !== undefined ? w.dairaPrices[dairaName].office : "";
-      } else {
-        dHomeInp.value = "";
-        dOfficeInp.value = "";
-      }
-
-      const communes = (w && dairaName && w.dairas && w.dairas[dairaName]) ? w.dairas[dairaName] : [];
-      const comSel = document.getElementById("shippingCommuneSelect");
-      comSel.innerHTML = communes.length
-        ? communes.map(c => `<option value="${c}">بلدية: ${c}</option>`).join("")
-        : `<option value="">لا توجد بلديات</option>`;
+      document.getElementById("editDairaHomePrice").value = w?.dairaPrices?.[dairaName]?.home ?? "";
+      document.getElementById("editDairaOfficePrice").value = w?.dairaPrices?.[dairaName]?.office ?? "";
+      const communes = w?.dairas?.[dairaName] || [];
+      document.getElementById("shippingCommuneSelect").innerHTML = communes.length ? communes.map(c => `<option value="${c}">بلدية: ${c}</option>`).join("") : `<option value="">لا توجد بلديات</option>`;
       loadCommuneEditor();
     }
-
     function loadCommuneEditor() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
       const communeName = document.getElementById("shippingCommuneSelect").value;
-      const cHomeInp = document.getElementById("editCommuneHomePrice");
-      const cOfficeInp = document.getElementById("editCommuneOfficePrice");
-      if (w && communeName && w.communePrices && w.communePrices[communeName]) {
-        cHomeInp.value = w.communePrices[communeName].home !== undefined ? w.communePrices[communeName].home : "";
-        cOfficeInp.value = w.communePrices[communeName].office !== undefined ? w.communePrices[communeName].office : "";
-      } else {
-        cHomeInp.value = "";
-        cOfficeInp.value = "";
-      }
+      document.getElementById("editCommuneHomePrice").value = w?.communePrices?.[communeName]?.home ?? "";
+      document.getElementById("editCommuneOfficePrice").value = w?.communePrices?.[communeName]?.office ?? "";
     }
-
     function saveWilayaShipping() {
-      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      if (!w) return;
-      w.home = Number(document.getElementById("editHomePrice").value) || 0;
-      w.office = Number(document.getElementById("editOfficePrice").value) || 0;
-      persistLocalState();
-      if (db) db.ref("wilayas/" + w.code).set(w).catch(() => showToast("⚠️ تعذر حفظ سعر الولاية سحابياً"));
-      updateSummary();
-      showToast("تم حفظ السعر الافتراضي لـ " + w.name);
+      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
+      w.home = Number(document.getElementById("editHomePrice").value) || 0; w.office = Number(document.getElementById("editOfficePrice").value) || 0;
+      persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ السعر الافتراضي لـ " + w.name);
     }
-
     function saveDairaShipping() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      const dairaName = document.getElementById("shippingDairaSelect").value;
-      if (!w || !dairaName) return;
+      const dairaName = document.getElementById("shippingDairaSelect").value; if (!w || !dairaName) return;
       if (!w.dairaPrices) w.dairaPrices = {};
-      const hRaw = document.getElementById("editDairaHomePrice").value.trim();
-      const oRaw = document.getElementById("editDairaOfficePrice").value.trim();
-      if (hRaw === "" && oRaw === "") {
-        delete w.dairaPrices[dairaName];
-      } else {
-        w.dairaPrices[dairaName] = {
-          home: hRaw !== "" ? Number(hRaw) : w.home,
-          office: oRaw !== "" ? Number(oRaw) : w.office
-        };
-      }
-      persistLocalState();
-      if (db) db.ref("wilayas/" + w.code).set(w).catch(() => showToast("⚠️ تعذر حفظ سعر الدائرة سحابياً"));
-      updateSummary();
-      showToast("تم حفظ سعر دائرة " + dairaName);
+      const hRaw = document.getElementById("editDairaHomePrice").value.trim(), oRaw = document.getElementById("editDairaOfficePrice").value.trim();
+      if (hRaw === "" && oRaw === "") delete w.dairaPrices[dairaName];
+      else w.dairaPrices[dairaName] = { home: hRaw !== "" ? Number(hRaw) : w.home, office: oRaw !== "" ? Number(oRaw) : w.office };
+      persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ سعر دائرة " + dairaName);
     }
-
     function saveCommuneShipping() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      const communeName = document.getElementById("shippingCommuneSelect").value;
-      if (!w || !communeName) return;
+      const communeName = document.getElementById("shippingCommuneSelect").value; if (!w || !communeName) return;
       if (!w.communePrices) w.communePrices = {};
-      const hRaw = document.getElementById("editCommuneHomePrice").value.trim();
-      const oRaw = document.getElementById("editCommuneOfficePrice").value.trim();
-      if (hRaw === "" && oRaw === "") {
-        delete w.communePrices[communeName];
-      } else {
-        w.communePrices[communeName] = {
-          home: hRaw !== "" ? Number(hRaw) : w.home,
-          office: oRaw !== "" ? Number(oRaw) : w.office
-        };
-      }
-      persistLocalState();
-      if (db) db.ref("wilayas/" + w.code).set(w).catch(() => showToast("⚠️ تعذر حفظ سعر البلدية سحابياً"));
-      updateSummary();
-      showToast("تم حفظ سعر بلدية " + communeName);
+      const hRaw = document.getElementById("editCommuneHomePrice").value.trim(), oRaw = document.getElementById("editCommuneOfficePrice").value.trim();
+      if (hRaw === "" && oRaw === "") delete w.communePrices[communeName];
+      else w.communePrices[communeName] = { home: hRaw !== "" ? Number(hRaw) : w.home, office: oRaw !== "" ? Number(oRaw) : w.office };
+      persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ سعر بلدية " + communeName);
     }
 
     async function syncFromDhdApi() {
-      const tokenField = document.getElementById("dhdApiTokenInput");
-      const token = (tokenField ? tokenField.value.trim() : "") || dhdApiToken;
-      if (!token) {
-        showToast("⚠️ أدخل مفتاح DHD API Token أولاً");
-        return;
-      }
-      dhdApiToken = token;
-      persistLocalState();
-      if (db) db.ref("settings/dhdApiToken").set(token).catch(() => {});
-
-      const btn = document.getElementById("syncDhdBtn");
-      const oldHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري المزامنة مع DHD Express...`;
-
+      const token = (document.getElementById("dhdApiTokenInput")?.value.trim()) || dhdApiToken;
+      if (!token) { showToast("⚠️ أدخل مفتاح DHD API Token أولاً"); return; }
+      dhdApiToken = token; persistLocalState(); if (db) db.ref("settings/dhdApiToken").set(token).catch(() => {});
+      const btn = document.getElementById("syncDhdBtn"), oldHtml = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري المزامنة...`;
       try {
         const headers = { "Authorization": "Bearer " + token, "Accept": "application/json" };
         const [feesRes, communesRes] = await Promise.all([
           fetch(`${DHD_API_BASE}/get/fees?api_token=${encodeURIComponent(token)}`, { headers }),
           fetch(`${DHD_API_BASE}/get/communes?api_token=${encodeURIComponent(token)}`, { headers })
         ]);
-
-        if (!feesRes.ok && !communesRes.ok) {
-          throw new Error("HTTP " + feesRes.status);
-        }
-
+        if (!feesRes.ok && !communesRes.ok) throw new Error("HTTP " + feesRes.status);
         let updatedCount = 0;
-
         if (feesRes.ok) {
           const feesJson = await feesRes.json();
           const list = Array.isArray(feesJson) ? feesJson : (feesJson.livraison || feesJson.data || feesJson.fees || []);
-          if (Array.isArray(list)) {
-            list.forEach(item => {
-              const rawCode = String(item.wilaya_id || item.code || item.id || "").padStart(2, "0");
-              const w = wilayasData.find(x => x.code === rawCode);
-              if (w) {
-                const hVal = Number(item.tarif || item.home || item.price_home || item.livraison_domicile);
-                const oVal = Number(item.tarif_stopdesk || item.stopdesk || item.office || item.price_office || item.livraison_stopdesk);
-                if (!isNaN(hVal) && hVal > 0) w.home = hVal;
-                if (!isNaN(oVal) && oVal > 0) w.office = oVal;
-                updatedCount++;
-              }
-            });
-          }
+          list.forEach(item => {
+            const w = wilayasData.find(x => x.code === String(item.wilaya_id || item.code || item.id || "").padStart(2, "0"));
+            if (!w) return;
+            const hVal = Number(item.tarif || item.home || item.price_home || item.livraison_domicile);
+            const oVal = Number(item.tarif_stopdesk || item.stopdesk || item.office || item.price_office || item.livraison_stopdesk);
+            if (!isNaN(hVal) && hVal > 0) w.home = hVal;
+            if (!isNaN(oVal) && oVal > 0) w.office = oVal;
+            updatedCount++;
+          });
         }
-
         if (communesRes.ok) {
           const comJson = await communesRes.json();
           const cList = Array.isArray(comJson) ? comJson : (comJson.data || comJson.communes || []);
-          if (Array.isArray(cList)) {
-            cList.forEach(c => {
-              const rawCode = String(c.wilaya_id || c.wilaya_code || "").padStart(2, "0");
-              const w = wilayasData.find(x => x.code === rawCode);
-              const cName = String(c.nom_ar || c.ar_name || c.nom || c.name || "").trim();
-              if (w && cName) {
-                const exists = Object.values(w.dairas || {}).some(arr => arr.includes(cName));
-                if (!exists) {
-                  const firstDaira = Object.keys(w.dairas || {})[0] || w.name.replace(/^\d+\s*-\s*/, "");
-                  if (!w.dairas) w.dairas = {};
-                  if (!w.dairas[firstDaira]) w.dairas[firstDaira] = [];
-                  w.dairas[firstDaira].push(cName);
-                }
-                const cHome = Number(c.tarif || c.home_price);
-                const cOffice = Number(c.tarif_stopdesk || c.office_price);
-                if ((!isNaN(cHome) && cHome > 0) || (!isNaN(cOffice) && cOffice > 0)) {
-                  if (!w.communePrices) w.communePrices = {};
-                  w.communePrices[cName] = {
-                    home: (!isNaN(cHome) && cHome > 0) ? cHome : w.home,
-                    office: (!isNaN(cOffice) && cOffice > 0) ? cOffice : w.office
-                  };
-                }
+          cList.forEach(c => {
+            const w = wilayasData.find(x => x.code === String(c.wilaya_id || c.wilaya_code || "").padStart(2, "0"));
+            const cName = String(c.nom_ar || c.ar_name || c.nom || c.name || "").trim();
+            if (w && cName) {
+              const exists = Object.values(w.dairas || {}).some(arr => arr.includes(cName));
+              if (!exists) {
+                const firstDaira = Object.keys(w.dairas || {})[0] || w.name.replace(/^\d+\s*-\s*/, "");
+                if (!w.dairas) w.dairas = {};
+                if (!w.dairas[firstDaira]) w.dairas[firstDaira] = [];
+                w.dairas[firstDaira].push(cName);
               }
-            });
-          }
+            }
+          });
         }
-
         persistLocalState();
-        if (db) {
-          const payload = {};
-          wilayasData.forEach(w => { payload[w.code] = w; });
-          await db.ref("wilayas").set(payload);
-        }
-        initWilayas();
-        initShippingEditor();
-        updateSummary();
-        showToast(updatedCount > 0
-          ? `✅ تمت مزامنة أسعار ${updatedCount} ولاية من DHD بنجاح`
-          : "✅ تم الاتصال بـ DHD وتحديث القائمة");
+        if (db) { const payload = {}; wilayasData.forEach(w => { payload[w.code] = w; }); await db.ref("wilayas").set(payload); }
+        initWilayas(); initShippingEditor(); updateSummary();
+        showToast(updatedCount > 0 ? `✅ تمت مزامنة أسعار ${updatedCount} ولاية من DHD` : "✅ تم الاتصال بـ DHD");
       } catch (_) {
-        showToast("⚠️ متصفحك حظر الاتصال المباشر (CORS) مع DHD — استخدم ملف algeria.json أو عدّل الأسعار يدوياً");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = oldHtml;
-      }
+        showToast("⚠️ متصفحك حظر الاتصال المباشر (CORS) مع DHD — استخدم algeria.json أو عدّل الأسعار يدوياً");
+      } finally { btn.disabled = false; btn.innerHTML = oldHtml; }
     }
 
     function importWilayasJson() {
       try {
-        const parsedRaw = JSON.parse(document.getElementById("wilayasJsonInput").value);
-        const parsed = normalizeWilayasList(parsedRaw, wilayasData);
+        const parsed = normalizeWilayasList(JSON.parse(document.getElementById("wilayasJsonInput").value), wilayasData);
         if (!parsed.length) throw new Error();
-        wilayasData = parsed;
-        persistLocalState();
-        if (db) {
-          const payload = {};
-          wilayasData.forEach(w => { payload[w.code] = w; });
-          db.ref("wilayas").set(payload).catch(() => showToast("⚠️ تعذر استيراد الولايات سحابياً"));
-        }
-        initWilayas(); initShippingEditor();
-        setWilayaStatusMessage(`تم استيراد ${wilayasData.length} ولاية بنجاح.`, false);
-        showToast("تم استيراد القائمة بنجاح");
+        wilayasData = parsed; persistLocalState();
+        if (db) { const payload = {}; wilayasData.forEach(w => { payload[w.code] = w; }); db.ref("wilayas").set(payload).catch(() => {}); }
+        initWilayas(); initShippingEditor(); setWilayaStatusMessage(`تم استيراد ${wilayasData.length} ولاية بنجاح.`, false); showToast("تم استيراد القائمة بنجاح");
       } catch (_) { showToast("❌ صيغة JSON غير صحيحة"); }
     }
+
     function renderAdminSettings() { document.getElementById("adminStoreNameInput").value = document.getElementById("storeNameDisplay").textContent; }
     function applyStoreName(v) {
       if (!v) return;
-      document.getElementById("storeNameDisplay").textContent = v;
-      document.title = v + " | المتجر الرسمي";
+      document.getElementById("storeNameDisplay").textContent = v; document.title = v + " | المتجر الرسمي";
       localStorage.setItem("wp_store_name", v);
-      const inp = document.getElementById("adminStoreNameInput");
-      if (inp) inp.value = v;
+      const inp = document.getElementById("adminStoreNameInput"); if (inp) inp.value = v;
     }
-    function saveStoreName() {
-      const v = document.getElementById("adminStoreNameInput").value.trim(); if (!v) return;
-      applyStoreName(v);
-      if (db) db.ref("settings/storeName").set(v).catch(() => showToast("⚠️ تعذر حفظ اسم المتجر سحابياً"));
-      showToast("تم تحديث الاسم");
-    }
+    function saveStoreName() { const v = document.getElementById("adminStoreNameInput").value.trim(); if (!v) return; applyStoreName(v); if (db) db.ref("settings/storeName").set(v).catch(() => {}); showToast("تم تحديث الاسم"); }
     function applyLogo(src) {
       if (!src) return;
       document.getElementById("brandLogoBox").innerHTML = `<img src="${src}" alt="Logo" />`;
       localStorage.setItem("wp_store_logo", src);
-      const urlInp = document.getElementById("logoUrlInput");
-      if (urlInp && /^https?:\/\//i.test(src)) urlInp.value = src;
+      const urlInp = document.getElementById("logoUrlInput"); if (urlInp && /^https?:\/\//i.test(src)) urlInp.value = src;
     }
-    async function handleLogoUpload(e) {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      const b64 = await compressFile(f); applyLogo(b64);
-      if (db) db.ref("settings/storeLogo").set(b64).catch(() => showToast("⚠️ تعذر حفظ اللوغو سحابياً"));
-    }
-    function saveLogoUrl(u) {
-      if (u && u.trim()) {
-        const cleanUrl = u.trim();
-        applyLogo(cleanUrl);
-        if (db) db.ref("settings/storeLogo").set(cleanUrl).catch(() => showToast("⚠️ تعذر حفظ رابط اللوغو سحابياً"));
-      }
-    }
+    async function handleLogoUpload(e) { const f = e.target.files?.[0]; if (!f) return; const b64 = await compressFile(f); applyLogo(b64); if (db) db.ref("settings/storeLogo").set(b64).catch(() => {}); }
+    function saveLogoUrl(u) { if (u?.trim()) { const c = u.trim(); applyLogo(c); if (db) db.ref("settings/storeLogo").set(c).catch(() => {}); } }
 
-    const savedName = localStorage.getItem("wp_store_name");
-    if (savedName) applyStoreName(savedName);
-    const savedLogo = localStorage.getItem("wp_store_logo");
-    if (savedLogo) applyLogo(savedLogo);
+    const savedName = localStorage.getItem("wp_store_name"); if (savedName) applyStoreName(savedName);
+    const savedLogo = localStorage.getItem("wp_store_logo"); if (savedLogo) applyLogo(savedLogo);
 
     if (db) {
       db.ref("products").on("value", snap => {
         const val = snap.val();
-        hasReceivedProductsSnapshot = true;
-        if (val && typeof val === "object") {
-          products = Object.values(val)
-            .filter(p => p && p.id && p.title && Array.isArray(p.variants))
-            .sort((a, b) => String(b.id || "").localeCompare(String(a.id || "")));
-        } else {
-          products = [];
-        }
+        products = val && typeof val === "object" ? Object.values(val).filter(p => p?.id && p.title && Array.isArray(p.variants)).sort((a, b) => String(b.id || "").localeCompare(String(a.id || ""))) : [];
         if (editingProductId && !products.some(p => p.id === editingProductId)) cancelEditProduct();
         if (activeProduct && !products.some(p => p.id === activeProduct.id)) closeProductModal();
-        persistLocalState();
-        renderProducts();
+        persistLocalState(); renderProducts();
         if (document.getElementById("adminModal").classList.contains("open")) renderAdminProductsList();
       });
 
       db.ref("orders").on("value", snap => {
         const val = snap.val();
-        hasReceivedOrdersSnapshot = true;
-        if (val && typeof val === "object") {
-          orders = Object.values(val)
-            .filter(o => o && o.id)
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        } else {
-          orders = [];
-        }
-        persistLocalState();
-        updateOrdersBadge();
+        orders = val && typeof val === "object" ? Object.values(val).filter(o => o?.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+        persistLocalState(); updateOrdersBadge();
         if (document.getElementById("adminModal").classList.contains("open")) renderAdminOrders();
         if (document.getElementById("trackModal").classList.contains("open")) runOrderTracking();
       });
@@ -1853,55 +1533,34 @@
         hasReceivedCategoriesSnapshot = true;
         if (val && typeof val === "object") {
           categories = normalizeCategoriesList(Object.values(val));
-          if (currentCategory !== "all" && !categories.some(c => c.id === currentCategory)) {
-            currentCategory = "all";
-          }
-          persistLocalState();
-          renderCategories();
-          renderProducts();
-          if (document.getElementById("adminModal").classList.contains("open")) renderAdminCategoriesList();
+          if (currentCategory !== "all" && !categories.some(c => c.id === currentCategory)) currentCategory = "all";
         } else if (hasReceivedCategoriesSnapshot && categories.length > DEFAULT_CATEGORIES.length) {
           categories = [...DEFAULT_CATEGORIES];
-          persistLocalState();
-          renderCategories();
-          renderProducts();
-          if (document.getElementById("adminModal").classList.contains("open")) renderAdminCategoriesList();
         }
+        persistLocalState(); renderCategories(); renderProducts();
+        if (document.getElementById("adminModal").classList.contains("open")) renderAdminCategoriesList();
       });
 
       db.ref("wilayas").on("value", snap => {
         const val = snap.val();
-        hasReceivedWilayasSnapshot = true;
-        if (val && typeof val === "object") {
-          const parsed = normalizeWilayasList(val, wilayasData);
-          if (parsed.length) {
-            wilayasData = parsed;
-            persistLocalState();
-            initWilayas();
-            updateSummary();
-            setWilayaStatusMessage(`تم تحميل ${wilayasData.length} ولاية من Firebase بنجاح.`, false);
-            if (document.getElementById("adminModal").classList.contains("open")) initShippingEditor();
-          }
-        }
+        if (!val || typeof val !== "object") return;
+        wilayasData = wilayasData.length ? mergeFirebasePricesIntoWilayas(wilayasData, val) : normalizeWilayasList(val, []);
+        persistLocalState(); initWilayas(); updateSummary();
+        if (document.getElementById("adminModal").classList.contains("open")) initShippingEditor();
       });
 
       db.ref("settings").on("value", snap => {
         const val = snap.val();
-        hasReceivedSettingsSnapshot = true;
-        if (val && typeof val === "object") {
-          if (val.storeName) applyStoreName(String(val.storeName));
-          if (val.storeLogo) applyLogo(String(val.storeLogo));
-          if (val.dhdApiToken) {
-            dhdApiToken = String(val.dhdApiToken);
-            localStorage.setItem("wp_dhd_api_token", dhdApiToken);
-          }
-        }
+        if (!val || typeof val !== "object") return;
+        if (val.storeName) applyStoreName(String(val.storeName));
+        if (val.storeLogo) applyLogo(String(val.storeLogo));
+        if (val.dhdApiToken) { dhdApiToken = String(val.dhdApiToken); localStorage.setItem("wp_dhd_api_token", dhdApiToken); }
       });
     }
 
     renderCategories();
     initWilayas();
-    loadAlgeriaJsonData(true);
+    loadAlgeriaJsonFromGitHub(true);
     renderProducts();
     updateOrdersBadge();
     startBarrelLoop();
