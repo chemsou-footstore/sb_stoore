@@ -352,18 +352,11 @@
               </select>
             </div>
             <div class="input-field">
-              <i class="fa-solid fa-city"></i>
-              <select id="dairaSelect" onchange="onDairaChange()" disabled required>
-                <option value="">اختر الدائرة...</option>
+              <i class="fa-solid fa-location-dot"></i>
+              <select id="communeSelect" onchange="updateSummary()" disabled required>
+                <option value="">اختر البلدية...</option>
               </select>
             </div>
-          </div>
-
-          <div class="input-field">
-            <i class="fa-solid fa-location-dot"></i>
-            <select id="communeSelect" onchange="updateSummary()" disabled required>
-              <option value="">اختر البلدية...</option>
-            </select>
           </div>
 
           <div id="wilayaStatusHint" style="font-size:11px; font-weight:700; color:var(--text-muted); margin:-4px 0 10px;">
@@ -512,15 +505,8 @@
 
         <div style="background:var(--bg-cream); border:1px solid var(--border-light); border-radius:12px; padding:9px; margin-bottom:10px;">
           <div style="font-size:11px; font-weight:900; color:var(--royal-blue-dark); margin-bottom:6px;">
-            <i class="fa-solid fa-sliders"></i> تخصيص سعر خاص لدائرة أو بلدية محددة داخل الولاية:
+            <i class="fa-solid fa-sliders"></i> تخصيص سعر خاص لبلدية محددة داخل الولاية:
           </div>
-          <select id="shippingDairaSelect" class="admin-select" onchange="onShippingEditorDairaChange()"></select>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
-            <input type="number" id="editDairaHomePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر الدائرة منزل (اختياري)" />
-            <input type="number" id="editDairaOfficePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر الدائرة مكتب (اختياري)" />
-          </div>
-          <button type="button" onclick="saveDairaShipping()" style="width:100%; height:34px; border:none; border-radius:8px; background:var(--text-main); color:#fff; font-weight:800; font-size:11px; cursor:pointer; margin-bottom:8px;">حفظ سعر الدائرة المحددة</button>
-
           <select id="shippingCommuneSelect" class="admin-select" onchange="loadCommuneEditor()"></select>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
             <input type="number" id="editCommuneHomePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر البلدية منزل (اختياري)" />
@@ -864,6 +850,22 @@
       }
     }
 
+    function getWilayaCommunesWithDaira(wilayaObj) {
+      if (!wilayaObj?.dairas) return [];
+      const list = [];
+      Object.keys(wilayaObj.dairas).forEach(dairaName => {
+        const communes = wilayaObj.dairas[dairaName] || [];
+        communes.forEach(communeName => {
+          list.push({
+            commune: communeName,
+            daira: dairaName,
+            label: dairaName && dairaName !== "جميع البلديات" ? `${communeName} (${dairaName})` : communeName
+          });
+        });
+      });
+      return list;
+    }
+
     function getEffectiveShippingRate(wilayaObj, dairaName, communeName, mode) {
       if (!wilayaObj) return 0;
       const field = mode === "office" ? "office" : "home";
@@ -945,7 +947,7 @@
             <span class="status-pill ${st.cls}">${st.label}</span>
           </div>
           <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
-          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.daira} • ${o.commune} • ${formatDZD(o.total)}</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.commune} • ${formatDZD(o.total)}</div>
           <div class="status-steps">${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}</div>
         </div>`;
       }).join("");
@@ -1094,42 +1096,35 @@
     function closeProductModal() { document.getElementById("productModal").classList.remove("open"); }
 
     function initWilayas() {
-      const wSel = document.getElementById("wilayaSelect"), dSel = document.getElementById("dairaSelect"), cSel = document.getElementById("communeSelect");
-      const prevWilaya = wSel.value, prevDaira = dSel.value, prevCommune = cSel.value;
+      const wSel = document.getElementById("wilayaSelect"), cSel = document.getElementById("communeSelect");
+      const prevWilaya = wSel.value, prevCommune = cSel.value;
       if (!wilayasData.length) {
         wSel.innerHTML = `<option value="">بانتظار تحميل الولايات...</option>`;
-        dSel.innerHTML = `<option value="">اختر الدائرة...</option>`; cSel.innerHTML = `<option value="">اختر البلدية...</option>`;
-        dSel.disabled = true; cSel.disabled = true; return;
+        cSel.innerHTML = `<option value="">اختر البلدية...</option>`;
+        cSel.disabled = true; return;
       }
       wSel.innerHTML = `<option value="">اختر الولاية (${wilayasData.length}) *</option>` + wilayasData.map(w => `<option value="${w.code}">${w.name}</option>`).join("");
-      if (prevWilaya && wilayasData.some(w => w.code === prevWilaya)) { wSel.value = prevWilaya; onWilayaChange(prevDaira, prevCommune); }
-      else { dSel.innerHTML = `<option value="">اختر الدائرة...</option>`; cSel.innerHTML = `<option value="">اختر البلدية...</option>`; dSel.disabled = true; cSel.disabled = true; }
+      if (prevWilaya && wilayasData.some(w => w.code === prevWilaya)) { wSel.value = prevWilaya; onWilayaChange(prevCommune); }
+      else { cSel.innerHTML = `<option value="">اختر البلدية...</option>`; cSel.disabled = true; }
     }
 
-    function onWilayaChange(restoreDaira = "", restoreCommune = "") {
+    function onWilayaChange(restoreCommune = "") {
       const code = document.getElementById("wilayaSelect").value;
-      const dairaSel = document.getElementById("dairaSelect"), communeSel = document.getElementById("communeSelect");
-      communeSel.innerHTML = `<option value="">اختر البلدية...</option>`; communeSel.disabled = true;
-      const w = wilayasData.find(x => x.code === code);
-      if (!w?.dairas) { dairaSel.innerHTML = `<option value="">اختر الدائرة...</option>`; dairaSel.disabled = true; updateSummary(); return; }
-      const dairaNames = Object.keys(w.dairas);
-      dairaSel.innerHTML = `<option value="">اختر الدائرة (${dairaNames.length}) *</option>` + dairaNames.map(d => `<option value="${d}">${d}</option>`).join("");
-      dairaSel.disabled = false;
-      if (restoreDaira && dairaNames.includes(restoreDaira)) { dairaSel.value = restoreDaira; onDairaChange(restoreCommune); }
-      else if (dairaNames.length === 1) { dairaSel.value = dairaNames[0]; onDairaChange(restoreCommune); }
-      updateSummary();
-    }
-
-    function onDairaChange(restoreCommune = "") {
-      const code = document.getElementById("wilayaSelect").value, dairaName = document.getElementById("dairaSelect").value;
       const communeSel = document.getElementById("communeSelect");
-      if (!dairaName) { communeSel.innerHTML = `<option value="">اختر البلدية...</option>`; communeSel.disabled = true; updateSummary(); return; }
       const w = wilayasData.find(x => x.code === code);
-      const communes = w?.dairas?.[dairaName] || [];
-      communeSel.innerHTML = `<option value="">اختر البلدية (${communes.length}) *</option>` + communes.map(c => `<option value="${c}">${c}</option>`).join("");
+      const items = getWilayaCommunesWithDaira(w);
+      if (!items.length) {
+        communeSel.innerHTML = `<option value="">اختر البلدية...</option>`;
+        communeSel.disabled = true;
+        updateSummary();
+        return;
+      }
+      communeSel.innerHTML = `<option value="">اختر البلدية (${items.length}) *</option>` + items.map(it =>
+        `<option value="${it.commune.replace(/"/g, "&quot;")}" data-daira="${it.daira.replace(/"/g, "&quot;")}">${it.label}</option>`
+      ).join("");
       communeSel.disabled = false;
-      if (restoreCommune && communes.includes(restoreCommune)) communeSel.value = restoreCommune;
-      else if (communes.length === 1) communeSel.value = communes[0];
+      if (restoreCommune && items.some(it => it.commune === restoreCommune)) communeSel.value = restoreCommune;
+      else if (items.length === 1) communeSel.value = items[0].commune;
       updateSummary();
     }
 
@@ -1146,7 +1141,10 @@
       const unit = Number(activeProduct.price) || 0;
       document.getElementById("modalProdPrice").textContent = formatDZD(unit);
       const w = wilayasData.find(x => x.code === document.getElementById("wilayaSelect").value);
-      const shipping = w ? getEffectiveShippingRate(w, document.getElementById("dairaSelect").value, document.getElementById("communeSelect").value, deliveryType) : 0;
+      const cSel = document.getElementById("communeSelect");
+      const commune = cSel.value;
+      const daira = cSel.selectedOptions?.[0]?.dataset?.daira || "";
+      const shipping = w ? getEffectiveShippingRate(w, daira, commune, deliveryType) : 0;
       document.getElementById("sumQty").textContent = orderQty;
       document.getElementById("sumSubtotal").textContent = formatDZD(unit * orderQty);
       document.getElementById("sumShipping").textContent = w ? formatDZD(shipping) : "اختر الولاية";
@@ -1160,8 +1158,10 @@
       if (hasCustomChoices && !selectedCustomChoice) { showToast("⚠️ يرجى اختيار: " + (activeProduct.customOptionTitle || "أحد الخيارات")); return; }
       const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
       const w = wilayasData.find(x => x.code === document.getElementById("wilayaSelect").value);
-      const daira = document.getElementById("dairaSelect").value, commune = document.getElementById("communeSelect").value;
-      if (!name || !phone || !w || !daira || !commune) { showToast("⚠️ يرجى ملء جميع الحقول والولاية والدائرة والبلدية"); return; }
+      const cSel = document.getElementById("communeSelect");
+      const commune = cSel.value;
+      const daira = cSel.selectedOptions?.[0]?.dataset?.daira || "";
+      if (!name || !phone || !w || !commune) { showToast("⚠️ يرجى ملء جميع الحقول والولاية والبلدية"); return; }
       const shipping = getEffectiveShippingRate(w, daira, commune, deliveryType);
       const chosenVariant = activeProduct.variants?.[selectedVariantIdx] || { colorName: "قياسي", img: "" };
       const newOrder = {
@@ -1335,7 +1335,7 @@
           <div style="flex:1; font-size:11.5px;">
             <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);"><span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span></div>
             <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
-            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • دائرة: ${o.daira} • بلدية: ${o.commune} (${o.delivery})</div>
+            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • بلدية: ${o.commune} (${o.delivery})</div>
             <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
               ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === (o.status || "seen") ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
             </select>
@@ -1384,17 +1384,10 @@
     function loadShippingEditor() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
       document.getElementById("editHomePrice").value = w.home; document.getElementById("editOfficePrice").value = w.office;
-      const dairaNames = Object.keys(w.dairas || {});
-      document.getElementById("shippingDairaSelect").innerHTML = dairaNames.length ? dairaNames.map(d => `<option value="${d}">دائرة: ${d}</option>`).join("") : `<option value="">لا توجد دوائر</option>`;
-      onShippingEditorDairaChange();
-    }
-    function onShippingEditorDairaChange() {
-      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      const dairaName = document.getElementById("shippingDairaSelect").value;
-      document.getElementById("editDairaHomePrice").value = w?.dairaPrices?.[dairaName]?.home ?? "";
-      document.getElementById("editDairaOfficePrice").value = w?.dairaPrices?.[dairaName]?.office ?? "";
-      const communes = w?.dairas?.[dairaName] || [];
-      document.getElementById("shippingCommuneSelect").innerHTML = communes.length ? communes.map(c => `<option value="${c}">بلدية: ${c}</option>`).join("") : `<option value="">لا توجد بلديات</option>`;
+      const items = getWilayaCommunesWithDaira(w);
+      document.getElementById("shippingCommuneSelect").innerHTML = items.length
+        ? items.map(it => `<option value="${it.commune.replace(/"/g, "&quot;")}">بلدية: ${it.label}</option>`).join("")
+        : `<option value="">لا توجد بلديات</option>`;
       loadCommuneEditor();
     }
     function loadCommuneEditor() {
@@ -1407,15 +1400,6 @@
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
       w.home = Number(document.getElementById("editHomePrice").value) || 0; w.office = Number(document.getElementById("editOfficePrice").value) || 0;
       persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ السعر الافتراضي لـ " + w.name);
-    }
-    function saveDairaShipping() {
-      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      const dairaName = document.getElementById("shippingDairaSelect").value; if (!w || !dairaName) return;
-      if (!w.dairaPrices) w.dairaPrices = {};
-      const hRaw = document.getElementById("editDairaHomePrice").value.trim(), oRaw = document.getElementById("editDairaOfficePrice").value.trim();
-      if (hRaw === "" && oRaw === "") delete w.dairaPrices[dairaName];
-      else w.dairaPrices[dairaName] = { home: hRaw !== "" ? Number(hRaw) : w.home, office: oRaw !== "" ? Number(oRaw) : w.office };
-      persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ سعر دائرة " + dairaName);
     }
     function saveCommuneShipping() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
