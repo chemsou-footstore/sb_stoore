@@ -1414,6 +1414,11 @@
             </div>
           </div>
 
+          <div class="input-field">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <input type="text" id="custAddressDetail" placeholder="وصف المكان بدقة (الحي، الشارع، رقم العمارة أو معلم قريب) *" required />
+          </div>
+
           <div id="wilayaStatusHint" style="font-size:11px; font-weight:700; color:var(--text-muted); margin:-4px 0 10px;">
             جاري قراءة ملف algeria.json...
           </div>
@@ -2215,6 +2220,7 @@
       if (!matches.length) { box.innerHTML = `<div class="empty-store-box">لا توجد طلبات مسجلة بالرقم ${rawPhone}.</div>`; return; }
       box.innerHTML = matches.map(o => {
         const st = getStatusInfo(o.status || "seen");
+        const addrDetail = (o.addressDetail || o.address || "").trim();
         return `<div class="track-card ${o._wasNew ? 'is-new' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
             <strong style="font-size:12.5px;">طلب #${o.id}${o._wasNew ? '<span class="new-tag">جديد</span>' : ''}</strong>
@@ -2222,6 +2228,7 @@
           </div>
           <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
           <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${stripParentDairaLabel(o.commune)} • ${formatDZD(o.total)}</div>
+          ${addrDetail ? `<div style="font-size:11.5px; color:var(--text-main); margin-top:3px;">📍 ${addrDetail}</div>` : ""}
           <div class="status-steps">${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}</div>
         </div>`;
       }).join("");
@@ -2439,10 +2446,12 @@
       if (!activeProduct) return;
       const hasCustomChoices = Array.isArray(activeProduct.customChoices) && activeProduct.customChoices.length > 0;
       if (hasCustomChoices && !selectedCustomChoice) { showToast("⚠️ يرجى اختيار: " + (activeProduct.customOptionTitle || "أحد الخيارات")); return; }
-      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const addressDetail = document.getElementById("custAddressDetail").value.trim();
       const w = wilayasData.find(x => x.code === normalizeCode2(document.getElementById("wilayaSelect").value));
       const { commune, daira } = getSelectedCommuneAndDaira();
-      if (!name || !phone || !w || !commune) { showToast("⚠️ يرجى ملء جميع الحقول والولاية والبلدية"); return; }
+      if (!name || !phone || !w || !commune || !addressDetail) { showToast("⚠️ يرجى ملء جميع الحقول والولاية والبلدية ووصف المكان بدقة"); return; }
       const shipping = getEffectiveShippingRate(w, daira, commune, deliveryType);
       const chosenVariant = activeProduct.variants?.[selectedVariantIdx] || { colorName: "قياسي", img: "" };
       const newOrder = {
@@ -2451,9 +2460,17 @@
         productImg: chosenVariant.img || activeProduct.variants?.[0]?.img || "",
         color: chosenVariant.colorName,
         model: hasCustomChoices ? `${activeProduct.customOptionTitle || "الاختيار"}: ${selectedCustomChoice}` : "",
-        qty: orderQty, customerName: name, phone, wilaya: w.name, daira: commune, commune,
+        qty: orderQty,
+        customerName: name,
+        phone,
+        wilaya: w.name,
+        daira: commune,
+        commune,
+        addressDetail,
         delivery: deliveryType === "home" ? "للمنزل" : "مكتب التوصيل",
-        shippingCost: shipping, status: "seen", createdAt: Date.now(),
+        shippingCost: shipping,
+        status: "seen",
+        createdAt: Date.now(),
         total: (Number(activeProduct.price) * orderQty) + shipping
       };
       orders.unshift(newOrder); seenStatusMap[newOrder.id] = "seen";
@@ -2610,19 +2627,23 @@
 
     function renderAdminOrders() {
       document.getElementById("adminOrdersCount").textContent = orders.length;
-      document.getElementById("adminOrdersList").innerHTML = orders.length ? orders.map(o => `
+      document.getElementById("adminOrdersList").innerHTML = orders.length ? orders.map(o => {
+        const addrDetail = (o.addressDetail || o.address || "").trim();
+        return `
         <div class="order-card-admin">
           ${o.productImg ? `<img src="${o.productImg}" alt="" onerror="this.style.display='none'" />` : `<div class="order-thumb-fallback"><i class="fa-solid fa-box"></i></div>`}
           <div style="flex:1; font-size:11.5px;">
             <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);"><span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span></div>
             <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
             <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • بلدية: ${stripParentDairaLabel(o.commune)} (${o.delivery})</div>
+            ${addrDetail ? `<div style="color:var(--text-main); margin-top:2px; font-weight:700;">📍 العنوان: ${addrDetail}</div>` : ""}
             <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
               ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === (o.status || "seen") ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
             </select>
           </div>
           <button type="button" onclick="deleteOrder('${o.id}')" style="background:var(--danger); color:#fff; border:none; border-radius:7px; padding:4px 8px; font-size:10.5px; cursor:pointer;">×</button>
-        </div>`).join("") : `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:16px;">لا توجد طلبات بعد</div>`;
+        </div>`;
+      }).join("") : `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:16px;">لا توجد طلبات بعد</div>`;
     }
 
     function deleteOrder(id) {
