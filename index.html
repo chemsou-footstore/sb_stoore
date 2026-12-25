@@ -815,12 +815,13 @@
         "الشراقة": ["الشراقة", "عين البنيان", "دالي إبراهيم", "الحمامات"]
       },
       "17": {
-        "الجلفة": ["الجلفة"],
+        "الجلفة": ["الجلفة", "عين معبد"],
         "عين الإبل": ["عين الإبل", "تاعظميت", "زعفرانة", "القديد", "أولاد الشيخ"],
         "حد الصحاري": ["حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس"],
         "حاسي بحبح": ["حاسي بحبح", "حاسي العش", "زكار", "مليليحة"],
         "الشارف": ["الشارف", "بني يعقوب", "الخميس"],
-        "دار الشيوخ": ["دار الشيوخ", "مليليحة", "سيدي لعجال", "الذريعة"],
+        "دار الشيوخ": ["دار الشيوخ", "مليليحة", "الذريعة"],
+        "سيدي لعجال": ["سيدي لعجال"],
         "فيض البطمة": ["فيض البطمة", "أم العظام", "عمورة"],
         "مسعد": ["مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة"],
         "الإدريسية": ["الإدريسية", "عين الشهداء", "أم الشمل"],
@@ -1337,26 +1338,6 @@
         .toLowerCase();
     }
 
-    function buildOfficialDairaMapForWilaya(code) {
-      const rawDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
-      const communeToDaira = new Map();
-      const orderedDairas = {};
-      Object.entries(rawDairas).forEach(([daira, communes]) => {
-        if (!Array.isArray(communes)) return;
-        const cleanDaira = String(daira || "").trim();
-        if (!cleanDaira) return;
-        const cleanList = [];
-        communes.forEach(c => {
-          const cleanC = String(c || "").trim();
-          if (!cleanC) return;
-          cleanList.push(cleanC);
-          communeToDaira.set(normalizeCommuneKey(cleanC), cleanDaira);
-        });
-        if (cleanList.length) orderedDairas[cleanDaira] = cleanList;
-      });
-      return { communeToDaira, orderedDairas };
-    }
-
     function setWilayaStatusMessage(msg, isError = false) {
       const hint = document.getElementById("wilayaStatusHint");
       const adminHint = document.getElementById("adminWilayasSourceStatus");
@@ -1413,10 +1394,12 @@
 
         if (item.dairas && typeof item.dairas === "object" && !Array.isArray(item.dairas)) {
           Object.entries(item.dairas).forEach(([dName, arr]) => {
+            const dClean = String(dName || "").trim();
+            if (dClean) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: dClean });
             const list = Array.isArray(arr) ? arr : Object.values(arr || {});
             list.forEach(c => {
               const cName = typeof c === "string" ? c : pickField(c || {}, ["commune_ar", "commune_name_ar", "commune_name", "commune", "name_ar", "name"]);
-              rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: String(dName || "").trim(), commune_name_ar: String(cName || "").trim() });
+              if (String(cName || "").trim()) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: String(cName).trim() });
             });
           });
           return;
@@ -1424,9 +1407,8 @@
 
         const communeName = pickField(item, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "baladia", "name_ar", "name"]);
         const dairaName = pickField(item, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]);
-        if (communeName) {
-          rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: dairaName, commune_name_ar: communeName });
-        }
+        if (dairaName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: dairaName });
+        if (communeName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: communeName });
       });
       return rows;
     }
@@ -1448,12 +1430,21 @@
           name: `${code} - ${baseName}`,
           home: prev.home !== undefined ? Number(prev.home) : 0,
           office: prev.office !== undefined ? Number(prev.office) : 0,
-          dairas: {},
+          dairas: { "البلديات": [] },
           dairaPrices: prev.dairaPrices || {},
           communePrices: prev.communePrices || {},
           _seenCommunes: new Set()
         });
       });
+
+      const pushFlatName = (w, name) => {
+        const clean = String(name || "").trim();
+        if (!clean) return;
+        const key = normalizeCommuneKey(clean);
+        if (w._seenCommunes.has(key)) return;
+        w._seenCommunes.add(key);
+        w.dairas["البلديات"].push(clean);
+      };
 
       const rows = extractAllWilayasRows(raw);
       rows.forEach(row => {
@@ -1466,59 +1457,36 @@
             name: row.wilaya_name_ar ? (row.wilaya_name_ar.startsWith(code) ? row.wilaya_name_ar : `${code} - ${row.wilaya_name_ar}`) : `ولاية ${code}`,
             home: prev.home !== undefined ? Number(prev.home) : 0,
             office: prev.office !== undefined ? Number(prev.office) : 0,
-            dairas: {},
+            dairas: { "البلديات": [] },
             dairaPrices: prev.dairaPrices || {},
             communePrices: prev.communePrices || {},
             _seenCommunes: new Set()
           });
         }
         const w = wilayasMap.get(code);
-        const commune = String(row.commune_name_ar || "").trim();
-        if (!commune) return;
-
-        const key = normalizeCommuneKey(commune);
-        if (w._seenCommunes.has(key)) return;
-        w._seenCommunes.add(key);
-
-        const officialRef = buildOfficialDairaMapForWilaya(code);
-        const daira = officialRef.communeToDaira.get(key) || String(row.daira_name_ar || "").trim() || WILAYAS_BASE_NAMES[code] || "البلديات";
-        if (!w.dairas[daira]) w.dairas[daira] = [];
-        w.dairas[daira].push(commune);
+        pushFlatName(w, row.daira_name_ar);
+        pushFlatName(w, row.commune_name_ar);
       });
 
       wilayasMap.forEach((w, code) => {
-        const officialRef = buildOfficialDairaMapForWilaya(code);
-        Object.entries(officialRef.orderedDairas).forEach(([daira, communes]) => {
-          if (!w.dairas[daira]) w.dairas[daira] = [];
-          communes.forEach(c => {
-            const key = normalizeCommuneKey(c);
-            if (!w._seenCommunes.has(key)) {
-              w._seenCommunes.add(key);
-              w.dairas[daira].push(c);
-            }
-          });
+        const officialDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
+        Object.entries(officialDairas).forEach(([daira, communes]) => {
+          pushFlatName(w, daira);
+          (Array.isArray(communes) ? communes : []).forEach(c => pushFlatName(w, c));
         });
       });
 
       return Array.from(wilayasMap.values())
         .sort((a, b) => Number(a.code) - Number(b.code))
-        .map(w => {
-          const cleanDairas = {};
-          Object.keys(w.dairas).forEach(d => {
-            if (Array.isArray(w.dairas[d]) && w.dairas[d].length > 0) {
-              cleanDairas[d] = w.dairas[d];
-            }
-          });
-          return {
-            code: w.code,
-            name: w.name,
-            home: w.home,
-            office: w.office,
-            dairas: cleanDairas,
-            dairaPrices: w.dairaPrices || {},
-            communePrices: w.communePrices || {}
-          };
-        });
+        .map(w => ({
+          code: w.code,
+          name: w.name,
+          home: w.home,
+          office: w.office,
+          dairas: { "البلديات": w.dairas["البلديات"] || [] },
+          dairaPrices: w.dairaPrices || {},
+          communePrices: w.communePrices || {}
+        }));
     }
 
     function mergeFirebasePricesIntoWilayas(baseList, firebaseWilayasObj) {
@@ -1546,17 +1514,15 @@
     function getWilayaCommunesWithDaira(wilayaObj) {
       if (!wilayaObj || !wilayaObj.dairas) return [];
       const result = [];
-      Object.keys(wilayaObj.dairas).forEach(dairaName => {
-        const communes = wilayaObj.dairas[dairaName] || [];
-        communes.forEach(communeName => {
+      const seen = new Set();
+      Object.values(wilayaObj.dairas).forEach(communes => {
+        (communes || []).forEach(communeName => {
           const commune = String(communeName || "").trim();
           if (!commune) return;
-          const daira = String(dairaName || "").trim();
-          result.push({
-            commune,
-            daira,
-            label: daira && daira !== "البلديات" ? `${commune} - ${daira}` : commune
-          });
+          const key = normalizeCommuneKey(commune);
+          if (seen.has(key)) return;
+          seen.add(key);
+          result.push({ commune, daira: commune, label: commune });
         });
       });
       return result;
@@ -1567,10 +1533,8 @@
       if (!cSel || cSel.selectedIndex < 0) return { commune: "", daira: "" };
       const opt = cSel.options[cSel.selectedIndex];
       if (!opt || !opt.value) return { commune: "", daira: "" };
-      return {
-        commune: String(opt.dataset.commune || "").trim(),
-        daira: String(opt.dataset.daira || "").trim()
-      };
+      const commune = String(opt.dataset.commune || "").trim();
+      return { commune, daira: commune };
     }
 
     let categories = normalizeCategoriesList(JSON.parse(localStorage.getItem("wp_categories_v1") || "null") || DEFAULT_CATEGORIES);
@@ -1760,7 +1724,7 @@
             <span class="status-pill ${st.cls}">${st.label}</span>
           </div>
           <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
-          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.daira} • ${o.commune} • ${formatDZD(o.total)}</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.commune} • ${formatDZD(o.total)}</div>
           <div class="status-steps">${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}</div>
         </div>`;
       }).join("");
@@ -1942,8 +1906,7 @@
         `<option value="">اختر البلدية (${items.length}) *</option>` +
         items.map((it, idx) => {
           const safeCommune = it.commune.replace(/"/g, "&quot;");
-          const safeDaira = it.daira.replace(/"/g, "&quot;");
-          return `<option value="${idx}" data-commune="${safeCommune}" data-daira="${safeDaira}">${it.label}</option>`;
+          return `<option value="${idx}" data-commune="${safeCommune}" data-daira="${safeCommune}">${it.label}</option>`;
         }).join("");
       communeSel.disabled = false;
       if (restoreCommune) {
@@ -1991,7 +1954,7 @@
         productImg: chosenVariant.img || activeProduct.variants?.[0]?.img || "",
         color: chosenVariant.colorName,
         model: hasCustomChoices ? `${activeProduct.customOptionTitle || "الاختيار"}: ${selectedCustomChoice}` : "",
-        qty: orderQty, customerName: name, phone, wilaya: w.name, daira: daira || w.name, commune,
+        qty: orderQty, customerName: name, phone, wilaya: w.name, daira: commune, commune,
         delivery: deliveryType === "home" ? "للمنزل" : "مكتب التوصيل",
         shippingCost: shipping, status: "seen", createdAt: Date.now(),
         total: (Number(activeProduct.price) * orderQty) + shipping
@@ -2156,7 +2119,7 @@
           <div style="flex:1; font-size:11.5px;">
             <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);"><span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span></div>
             <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
-            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • دائرة: ${o.daira} • بلدية: ${o.commune} (${o.delivery})</div>
+            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • بلدية: ${o.commune} (${o.delivery})</div>
             <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
               ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === (o.status || "seen") ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
             </select>
@@ -2282,13 +2245,10 @@
             const w = wilayasData.find(x => x.code === String(c.wilaya_id || c.wilaya_code || "").padStart(2, "0"));
             const cName = String(c.nom_ar || c.ar_name || c.nom || c.name || "").trim();
             if (w && cName) {
-              const exists = Object.values(w.dairas || {}).some(arr => arr.includes(cName));
-              if (!exists) {
-                const firstDaira = Object.keys(w.dairas || {})[0] || w.name.replace(/^\d+\s*-\s*/, "");
-                if (!w.dairas) w.dairas = {};
-                if (!w.dairas[firstDaira]) w.dairas[firstDaira] = [];
-                w.dairas[firstDaira].push(cName);
-              }
+              if (!w.dairas) w.dairas = { "البلديات": [] };
+              if (!w.dairas["البلديات"]) w.dairas["البلديات"] = [];
+              const exists = w.dairas["البلديات"].some(x => normalizeCommuneKey(x) === normalizeCommuneKey(cName));
+              if (!exists) w.dairas["البلديات"].push(cName);
             }
           });
         }
