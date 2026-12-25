@@ -1420,7 +1420,7 @@
           </div>
 
           <div id="wilayaStatusHint" style="font-size:11px; font-weight:700; color:var(--text-muted); margin:-4px 0 10px;">
-            جاري قراءة ملف algeria.json...
+            جاري قراءة قائمة الولايات والبلديات النظيفة...
           </div>
 
           <div class="delivery-toggle">
@@ -1573,14 +1573,14 @@
       <div id="adminTabShipping" style="display:none;">
         <div style="background:#eff6ff; border:1px solid rgba(29,78,216,0.24); border-radius:12px; padding:9px; margin-bottom:10px;">
           <div style="font-size:11.5px; font-weight:900; color:var(--royal-blue); margin-bottom:5px;">
-            <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (algeria.json)
+            <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (JSON النظيف المعتمد)
           </div>
           <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;" id="adminWilayasSourceStatus">
-            يُقرأ تلقائياً من <code>./algeria.json</code> أو GitHub ثم تُدمج أسعار Firebase. يمكنك أيضاً اختيار ملف JSON من هاتفك لحفظه في Firebase للجميع:
+            يُقرأ تلقائياً من قاعدة البيانات الرسمية المحدّثة عبر GitHub ثم تُدمج أسعار Firebase. يمكنك أيضاً اختيار ملف JSON من هاتفك لحفظه في Firebase للجميع:
           </div>
           <input type="file" id="algeriaJsonFileInput" accept=".json,application/json" class="admin-input" style="background:#fff;" onchange="handleAlgeriaJsonFileUpload(event)" />
           <button type="button" onclick="reloadAlgeriaJsonFromPath()" style="width:100%; height:34px; border:none; border-radius:9px; background:var(--text-main); color:#fff; font-weight:800; font-size:11px; cursor:pointer;">
-            <i class="fa-solid fa-rotate"></i> إعادة سحب algeria.json الآن
+            <i class="fa-solid fa-rotate"></i> إعادة سحب قاعدة الولايات والبلديات الآن
           </button>
         </div>
 
@@ -1656,9 +1656,8 @@
 
     const FIREBASE_DATABASE_URL = "https://sb-store-5db3c-default-rtdb.europe-west1.firebasedatabase.app/";
     const GITHUB_ALGERIA_JSON_URLS = [
-      "./algeria.json",
-      "https://raw.githubusercontent.com/chemsou-footstore/sb_stoore/main/algeria.json",
-      "https://raw.githubusercontent.com/chemsou-footstore/sb_stoore/master/algeria.json"
+      "https://raw.githubusercontent.com/islam-re/Algeria-wilayas/refs/heads/main/json/wilaya-daira-commune/wilaya-daira-commune-arabic.json",
+      "./algeria.json"
     ];
 
     const WILAYAS_BASE_NAMES = {
@@ -1870,16 +1869,36 @@
         if (!item || typeof item !== "object") return;
         const wCode = normalizeCode2(pickField(item, ["wilaya_code", "wilaya_id", "code"]) || (idx + 1));
         if (!wCode) return;
-        const wName = pickField(item, ["wilaya_name_ar", "wilaya_name", "wilaya_name_ascii", "wilaya", "state"]) || WILAYAS_BASE_NAMES[wCode] || `ولاية ${wCode}`;
+        const wName = pickField(item, ["wilaya_name_ar", "wilaya_name", "wilaya_name_ascii", "wilaya", "state", "name"]) || WILAYAS_BASE_NAMES[wCode] || `ولاية ${wCode}`;
+
+        if (Array.isArray(item.dairas) && item.dairas.length > 0) {
+          item.dairas.forEach(dObj => {
+            if (!dObj || typeof dObj !== "object") return;
+            const dName = stripParentDairaLabel(pickField(dObj, ["name", "daira_name_ar", "daira_name", "daira"]));
+            const cList = Array.isArray(dObj.communes) ? dObj.communes : [];
+            cList.forEach(c => {
+              const cName = typeof c === "string"
+                ? stripParentDairaLabel(c)
+                : stripParentDairaLabel(pickField(c || {}, ["name", "commune_ar", "commune_name_ar", "commune_name", "name_ar"]));
+              if (cName) {
+                rows.push({
+                  wilaya_code: wCode,
+                  wilaya_name_ar: wName,
+                  daira_name_ar: dName || cName,
+                  commune_name_ar: cName
+                });
+              }
+            });
+          });
+          return;
+        }
 
         if (Array.isArray(item.communes) && item.communes.length > 0) {
           item.communes.forEach(c => {
             if (typeof c === "string") {
               rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(c) });
             } else if (c && typeof c === "object") {
-              const dName = pickField(c, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]);
               const cName = pickField(c, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "name_ar", "name"]);
-              if (dName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(dName) });
               if (cName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(cName) });
             }
           });
@@ -1889,20 +1908,17 @@
         if (item.dairas && typeof item.dairas === "object" && !Array.isArray(item.dairas)) {
           Object.entries(item.dairas).forEach(([dName, arr]) => {
             const dClean = stripParentDairaLabel(dName);
-            if (dClean && dClean !== "البلديات") rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: dClean });
             const list = Array.isArray(arr) ? arr : Object.values(arr || {});
             list.forEach(c => {
               const cName = typeof c === "string" ? c : pickField(c || {}, ["commune_ar", "commune_name_ar", "commune_name", "commune", "name_ar", "name"]);
               const cClean = stripParentDairaLabel(cName);
-              if (cClean) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: cClean });
+              if (cClean) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: dClean, commune_name_ar: cClean });
             });
           });
           return;
         }
 
         const communeName = pickField(item, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "baladia", "name_ar", "name"]);
-        const dairaName = pickField(item, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]);
-        if (dairaName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(dairaName) });
         if (communeName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(communeName) });
       });
       return rows;
@@ -1962,13 +1978,15 @@
         pushFlatName(w, row.commune_name_ar);
       });
 
-      wilayasMap.forEach((w, code) => {
-        const officialDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
-        Object.entries(officialDairas).forEach(([daira, communes]) => {
-          pushFlatName(w, daira);
-          (Array.isArray(communes) ? communes : []).forEach(c => pushFlatName(w, c));
+      if (!rows.length) {
+        wilayasMap.forEach((w, code) => {
+          const officialDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
+          Object.entries(officialDairas).forEach(([daira, communes]) => {
+            pushFlatName(w, daira);
+            (Array.isArray(communes) ? communes : []).forEach(c => pushFlatName(w, c));
+          });
         });
-      });
+      }
 
       return Array.from(wilayasMap.values())
         .sort((a, b) => Number(a.code) - Number(b.code))
@@ -2087,7 +2105,7 @@
 
       const parsed = normalizeWilayasList(raw, wilayasData);
       if (!parsed.length) {
-        setWilayaStatusMessage("تعذر جلب algeria.json من GitHub: " + (lastErr ? lastErr.message : ""), true);
+        setWilayaStatusMessage("تعذر جلب قاعدة الولايات: " + (lastErr ? lastErr.message : ""), true);
         return;
       }
 
@@ -2110,8 +2128,8 @@
         0
       );
       const msg = raw
-        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة مدمجة) من GitHub ودمج أسعار Firebase.`
-        : `تم الاعتماد على ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة مدمجة) الكاملة.`;
+        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية رسمية بدون تكرار) ودمج أسعار Firebase.`
+        : `تم الاعتماد على ${wilayasData.length} ولاية (${totalCommunes} بلدية).`;
       setWilayaStatusMessage(msg, false);
       if (!silent) showToast(msg);
     }
@@ -2762,7 +2780,7 @@
         initWilayas(); initShippingEditor(); updateSummary();
         showToast(updatedCount > 0 ? `✅ تمت مزامنة أسعار ${updatedCount} ولاية من DHD` : "✅ تم الاتصال بـ DHD");
       } catch (_) {
-        showToast("⚠️ متصفحك حظر الاتصال المباشر (CORS) مع DHD — استخدم algeria.json أو عدّل الأسعار يدوياً");
+        showToast("⚠️ متصفحك حظر الاتصال المباشر (CORS) مع DHD — استخدم قاعدة JSON أو عدّل الأسعار يدوياً");
       } finally { btn.disabled = false; btn.innerHTML = oldHtml; }
     }
 
@@ -2830,8 +2848,7 @@
       db.ref("wilayas").on("value", snap => {
         const val = snap.val();
         if (!val || typeof val !== "object") return;
-        const rebuilt = normalizeWilayasList(null, wilayasData);
-        wilayasData = mergeFirebasePricesIntoWilayas(rebuilt, val);
+        wilayasData = mergeFirebasePricesIntoWilayas(wilayasData, val);
         persistLocalState(); initWilayas(); updateSummary();
         if (document.getElementById("adminModal").classList.contains("open")) initShippingEditor();
       });
