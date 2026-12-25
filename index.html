@@ -200,8 +200,12 @@
       justify-content: center;
       position: relative;
       cursor: grab;
-      touch-action: pan-y;
+      touch-action: none;
       user-select: none;
+    }
+
+    .barrel-stage:active {
+      cursor: grabbing;
     }
 
     .barrel-ring {
@@ -223,11 +227,13 @@
       cursor: pointer;
     }
 
-    .barrel-item img {
+    .barrel-item img,
+    .barrel-item video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       pointer-events: none;
+      display: block;
     }
 
     .barrel-item-label {
@@ -675,13 +681,77 @@
       text-align: center;
     }
 
+    .zoom-stage {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-cream);
+      margin-bottom: 10px;
+      touch-action: none;
+      cursor: zoom-in;
+      user-select: none;
+    }
+
+    .zoom-stage.is-zoomed {
+      cursor: grab;
+    }
+
+    .zoom-stage.is-zoomed:active {
+      cursor: grabbing;
+    }
+
     .showcase-main-img {
       width: 100%;
-      height: 245px;
-      object-fit: cover;
+      height: 100%;
+      object-fit: contain;
       border-radius: 16px;
-      margin-bottom: 10px;
-      background: var(--bg-cream);
+      transform-origin: center center;
+      will-change: transform;
+      display: block;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      z-index: 5;
+      display: flex;
+      gap: 5px;
+      background: rgba(24, 32, 50, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 4px 6px;
+      border-radius: 999px;
+    }
+
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 5;
+      background: rgba(24, 32, 50, 0.68);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
     }
 
     .thumbs-row {
@@ -1250,7 +1320,7 @@
       </div>
     </header>
 
-    <section class="barrel-showcase-card" id="barrelShowcaseSection">
+    <section class="barrel-showcase-card" id="barrelShowcaseSection" aria-label="Collection">
       <div class="barrel-header">
         <span class="barrel-pill"><i class="fa-solid fa-star"></i> أبرز منتجاتنا</span>
         <span class="barrel-hint">اسحب للتدوير أو اضغط للطلب</span>
@@ -1364,7 +1434,15 @@
       </div>
 
       <div class="showcase-box">
-        <img id="modalMainImg" class="showcase-main-img" src="" alt="" />
+        <div class="zoom-stage" id="zoomStage" title="اسحب للتكبير/التمعن أو اضغط مرتين">
+          <span class="zoom-badge" id="zoomBadge">100% • اسحب أو اضغط مرتين</span>
+          <img id="modalMainImg" class="showcase-main-img" src="" alt="" />
+          <div class="zoom-controls" onclick="event.stopPropagation()">
+            <button type="button" class="zoom-btn" onclick="zoomStep(0.5)" title="تكبير">+</button>
+            <button type="button" class="zoom-btn" onclick="zoomStep(-0.5)" title="تصغير">-</button>
+            <button type="button" class="zoom-btn" onclick="resetZoom()" title="إعادة للوضع الطبيعي"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+        </div>
         <div class="thumbs-row" id="modalThumbsRow"></div>
       </div>
 
@@ -1636,6 +1714,17 @@
         <label style="font-size:11.5px; font-weight:800; display:block; margin-bottom:4px;">لوغو المتجر:</label>
         <input type="file" accept="image/*" class="admin-input" onchange="handleLogoUpload(event)" />
         <input type="url" id="logoUrlInput" class="admin-input" placeholder="أو رابط صورة اللوغو..." onchange="saveLogoUrl(this.value)" />
+
+        <div style="background:#eff6ff; border:1px solid rgba(29,78,216,0.24); border-radius:12px; padding:10px; margin-top:10px;">
+          <div style="font-size:12px; font-weight:900; color:var(--royal-blue); margin-bottom:6px;">
+            <i class="fa-solid fa-code"></i> ربط Pixel (محفوظ في Firebase)
+          </div>
+          <label style="font-size:11px; font-weight:800; display:block; margin-bottom:3px;">Meta Pixel ID (فيسبوك / إنستغرام):</label>
+          <input type="text" id="metaPixelIdInput" class="admin-input" style="background:#fff; direction:ltr; text-align:left;" placeholder="مثال: 123456789012345" />
+          <label style="font-size:11px; font-weight:800; display:block; margin-bottom:3px;">TikTok Pixel ID:</label>
+          <input type="text" id="tiktokPixelIdInput" class="admin-input" style="background:#fff; direction:ltr; text-align:left;" placeholder="مثال: CXXXXXXXXXXXXXXX" />
+          <button type="button" class="admin-btn-primary" onclick="savePixelSettings()">حفظ وتفعيل Pixel في Firebase</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1989,6 +2078,10 @@
     let orders = JSON.parse(localStorage.getItem("wp_beige_orders_v1") || "[]");
     let seenStatusMap = JSON.parse(localStorage.getItem("wp_seen_order_statuses_v1") || "{}");
     let dhdApiToken = localStorage.getItem("wp_dhd_api_token") || DEFAULT_DHD_API_TOKEN;
+    let metaPixelId = localStorage.getItem("wp_meta_pixel_id") || "";
+    let tiktokPixelId = localStorage.getItem("wp_tiktok_pixel_id") || "";
+    let injectedMetaPixelId = "";
+    let injectedTiktokPixelId = "";
 
     let currentCategory = "all";
     let activeProduct = null;
@@ -2018,7 +2111,74 @@
         localStorage.setItem(WILAYAS_CACHE_KEY, JSON.stringify(wilayasData));
         localStorage.setItem("wp_seen_order_statuses_v1", JSON.stringify(seenStatusMap));
         localStorage.setItem("wp_dhd_api_token", dhdApiToken);
+        localStorage.setItem("wp_meta_pixel_id", metaPixelId);
+        localStorage.setItem("wp_tiktok_pixel_id", tiktokPixelId);
       } catch (_) {}
+    }
+
+    function applyPixels(metaId, ttId) {
+      const cleanMeta = String(metaId || "").trim();
+      const cleanTt = String(ttId || "").trim();
+      metaPixelId = cleanMeta;
+      tiktokPixelId = cleanTt;
+      persistLocalState();
+
+      if (cleanMeta && cleanMeta !== injectedMetaPixelId) {
+        injectedMetaPixelId = cleanMeta;
+        if (typeof window.fbq !== "function") {
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+          n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script',
+          'https://connect.facebook.net/en_US/fbevents.js');
+        }
+        try {
+          window.fbq("init", cleanMeta);
+          window.fbq("track", "PageView");
+        } catch (_) {}
+      }
+
+      if (cleanTt && cleanTt !== injectedTiktokPixelId) {
+        injectedTiktokPixelId = cleanTt;
+        if (!window.ttq) {
+          !function (w, d, t) {
+            w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];
+            ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
+            for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
+            ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};
+            ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};
+            var o=document.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+          }(window, document, 'ttq');
+        }
+        try {
+          window.ttq.load(cleanTt);
+          window.ttq.page();
+        } catch (_) {}
+      }
+    }
+
+    function trackPixelEvent(eventName, payload = {}) {
+      try {
+        if (metaPixelId && typeof window.fbq === "function") {
+          window.fbq("track", eventName, payload);
+        }
+      } catch (_) {}
+      try {
+        if (tiktokPixelId && window.ttq && typeof window.ttq.track === "function") {
+          window.ttq.track(eventName, payload);
+        }
+      } catch (_) {}
+    }
+
+    function savePixelSettings() {
+      const mVal = (document.getElementById("metaPixelIdInput")?.value || "").trim();
+      const tVal = (document.getElementById("tiktokPixelIdInput")?.value || "").trim();
+      applyPixels(mVal, tVal);
+      if (db) {
+        db.ref("settings/metaPixelId").set(mVal).catch(() => {});
+        db.ref("settings/tiktokPixelId").set(tVal).catch(() => {});
+      }
+      showToast("✅ تم حفظ وتفعيل إعدادات Pixel في Firebase");
     }
 
     async function loadAlgeriaJsonFromSource(silent = false) {
@@ -2239,7 +2399,9 @@
     let barrelAngle = 0, isDragging = false, startX = 0, dragMoved = false, featuredBarrelCount = 0;
 
     function buildBarrelItems() {
-      const items = products.filter(p => Boolean(p.featured) && p.variants?.[0]?.img).map(p => ({ prodId: p.id, img: p.variants[0].img, label: p.title }));
+      const items = products
+        .filter(p => Boolean(p.featured) && (p.variants?.[0]?.img || p.videoUrl))
+        .map(p => ({ prodId: p.id, img: p.variants?.[0]?.img || p.poster || "", video: p.videoUrl || "", label: p.title }));
       featuredBarrelCount = items.length;
       if (!items.length) {
         barrelRing.style.transform = "none"; barrelRing.style.width = "100%"; barrelRing.style.height = "100%";
@@ -2250,7 +2412,10 @@
       const step = 360 / items.length, radius = Math.max(120, Math.min(210, items.length * 34));
       barrelRing.innerHTML = items.map((item, i) => `
         <div class="barrel-item" style="transform: rotateY(${i * step}deg) translateZ(${radius}px);" onclick="if(!dragMoved) openProductById('${item.prodId}', 0)">
-          <img src="${item.img}" alt="${item.label}" /><div class="barrel-item-label">${item.label}</div>
+          ${item.video
+            ? `<video src="${item.video}" poster="${item.img}" autoplay muted loop playsinline></video>`
+            : `<img src="${item.img}" alt="${item.label}" />`}
+          <div class="barrel-item-label">${item.label}</div>
         </div>`).join("");
     }
 
@@ -2264,6 +2429,98 @@
       window.addEventListener("pointermove", e => { if (!isDragging) return; const d = e.clientX - startX; if (Math.abs(d) > 4) dragMoved = true; barrelAngle += d * 0.45; startX = e.clientX; });
       window.addEventListener("pointerup", () => { isDragging = false; });
     }
+
+    // Zoom + Pan + Pinch-to-Zoom for product image
+    const zoomStage = document.getElementById("zoomStage");
+    const modalMainImg = document.getElementById("modalMainImg");
+    const zoomBadge = document.getElementById("zoomBadge");
+    let zoomScale = 1, zoomTx = 0, zoomTy = 0;
+    let panActive = false, panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
+    let pinchStartDist = 0, pinchStartScale = 1, lastTapTime = 0;
+
+    function clampPan() {
+      if (zoomScale <= 1) { zoomScale = 1; zoomTx = 0; zoomTy = 0; return; }
+      const rect = zoomStage.getBoundingClientRect();
+      const maxX = (rect.width * (zoomScale - 1)) / 2;
+      const maxY = (rect.height * (zoomScale - 1)) / 2;
+      zoomTx = Math.max(-maxX, Math.min(maxX, zoomTx));
+      zoomTy = Math.max(-maxY, Math.min(maxY, zoomTy));
+    }
+
+    function applyZoomTransform() {
+      clampPan();
+      modalMainImg.style.transform = `translate3d(${zoomTx}px, ${zoomTy}px, 0) scale(${zoomScale})`;
+      zoomStage.classList.toggle("is-zoomed", zoomScale > 1);
+      zoomBadge.textContent = zoomScale > 1
+        ? `${Math.round(zoomScale * 100)}% • اسحب أو اضغط مرتين للإرجاع`
+        : "100% • اسحب أو اضغط مرتين";
+    }
+
+    function resetZoom() { zoomScale = 1; zoomTx = 0; zoomTy = 0; applyZoomTransform(); }
+    function zoomStep(delta) { zoomScale = Math.max(1, Math.min(3.5, zoomScale + delta)); applyZoomTransform(); }
+
+    (function initImageZoomGestures() {
+      const activeTouches = new Map();
+      const getTouchDist = () => {
+        const pts = Array.from(activeTouches.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      };
+
+      zoomStage.addEventListener("pointerdown", e => {
+        if (e.target.closest(".zoom-controls")) return;
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size === 2) {
+          panActive = false;
+          pinchStartDist = getTouchDist();
+          pinchStartScale = zoomScale;
+          return;
+        }
+        const now = Date.now();
+        if (now - lastTapTime < 290) {
+          if (zoomScale > 1) resetZoom();
+          else { zoomScale = 2.2; applyZoomTransform(); }
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+        if (zoomScale > 1) {
+          panActive = true;
+          panStartX = e.clientX;
+          panStartY = e.clientY;
+          panOriginX = zoomTx;
+          panOriginY = zoomTy;
+        }
+      });
+
+      zoomStage.addEventListener("pointermove", e => {
+        if (!activeTouches.has(e.pointerId)) return;
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size === 2 && pinchStartDist > 0) {
+          const dist = getTouchDist();
+          zoomScale = Math.max(1, Math.min(3.5, pinchStartScale * (dist / pinchStartDist)));
+          applyZoomTransform();
+          return;
+        }
+        if (panActive && zoomScale > 1) {
+          zoomTx = panOriginX + (e.clientX - panStartX);
+          zoomTy = panOriginY + (e.clientY - panStartY);
+          applyZoomTransform();
+        }
+      });
+
+      const endPointer = e => {
+        activeTouches.delete(e.pointerId);
+        if (activeTouches.size < 2) pinchStartDist = 0;
+        if (activeTouches.size === 0) panActive = false;
+      };
+      zoomStage.addEventListener("pointerup", endPointer);
+      zoomStage.addEventListener("pointercancel", endPointer);
+      zoomStage.addEventListener("wheel", e => {
+        e.preventDefault();
+        zoomStep(e.deltaY < 0 ? 0.35 : -0.35);
+      }, { passive: false });
+    })();
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
@@ -2292,6 +2549,7 @@
       const prod = products.find(p => p.id === id);
       if (!prod) return;
       activeProduct = prod; selectedVariantIdx = vIdx; orderQty = 1; deliveryType = "home"; selectedCustomChoice = "";
+      resetZoom();
       document.getElementById("modalProdTitle").textContent = prod.title;
       document.getElementById("modalProdDesc").textContent = prod.desc || "";
       document.getElementById("qtyValue").textContent = "1";
@@ -2301,6 +2559,12 @@
       if (addrField) addrField.style.display = "block";
       if (addrInput) { addrInput.style.display = "block"; addrInput.required = true; }
       renderModalVariants(); renderModalCustomOptions(); updateSummary();
+      trackPixelEvent("ViewContent", {
+        content_name: prod.title,
+        content_ids: [prod.id],
+        value: Number(prod.price) || 0,
+        currency: "DZD"
+      });
       document.getElementById("productModal").classList.add("open");
     }
 
@@ -2316,7 +2580,7 @@
           <span class="variant-dot" style="background:${v.hex || '#1d4ed8'}"></span><span>${v.colorName || ('لون ' + (i + 1))}</span>
         </button>`).join("");
     }
-    function selectVariant(i) { selectedVariantIdx = i; renderModalVariants(); }
+    function selectVariant(i) { selectedVariantIdx = i; resetZoom(); renderModalVariants(); }
 
     function renderModalCustomOptions() {
       const box = document.getElementById("modalCustomOptionsBox");
@@ -2328,7 +2592,7 @@
         <button type="button" class="variant-chip ${choice === selectedCustomChoice ? 'active' : ''}" onclick="selectCustomChoice('${choice.replace(/'/g, "\\'")}')">${choice}</button>`).join("");
     }
     function selectCustomChoice(choice) { selectedCustomChoice = choice; renderModalCustomOptions(); }
-    function closeProductModal() { document.getElementById("productModal").classList.remove("open"); }
+    function closeProductModal() { resetZoom(); document.getElementById("productModal").classList.remove("open"); }
 
     function initWilayas() {
       const wSel = document.getElementById("wilayaSelect"), cSel = document.getElementById("communeSelect");
@@ -2409,6 +2673,7 @@
       if (!name || !phone || !w || !commune || !addressDetail) { showToast("⚠️ يرجى ملء جميع الحقول والولاية والبلدية ووصف المكان بدقة"); return; }
       const shipping = getEffectiveShippingRate(w, daira, commune, deliveryType);
       const chosenVariant = activeProduct.variants?.[selectedVariantIdx] || { colorName: "قياسي", img: "" };
+      const totalAmount = (Number(activeProduct.price) * orderQty) + shipping;
       const newOrder = {
         id: "WP-" + Date.now().toString().slice(-6),
         product: activeProduct.title,
@@ -2426,12 +2691,18 @@
         shippingCost: shipping,
         status: "seen",
         createdAt: Date.now(),
-        total: (Number(activeProduct.price) * orderQty) + shipping
+        total: totalAmount
       };
       orders.unshift(newOrder); seenStatusMap[newOrder.id] = "seen";
       localStorage.setItem("wp_last_track_phone", phone);
       persistLocalState(); updateOrdersBadge();
       if (db) db.ref("orders/" + newOrder.id).set(newOrder).catch(() => {});
+      trackPixelEvent("Purchase", {
+        value: totalAmount,
+        currency: "DZD",
+        content_name: activeProduct.title,
+        content_ids: [activeProduct.id]
+      });
       document.getElementById("orderForm").reset();
       orderQty = 1; document.getElementById("qtyValue").textContent = "1";
       initWilayas(); closeProductModal();
@@ -2732,7 +3003,13 @@
       } catch (_) { showToast("❌ صيغة JSON غير صحيحة"); }
     }
 
-    function renderAdminSettings() { document.getElementById("adminStoreNameInput").value = document.getElementById("storeNameDisplay").textContent; }
+    function renderAdminSettings() {
+      document.getElementById("adminStoreNameInput").value = document.getElementById("storeNameDisplay").textContent;
+      const mInp = document.getElementById("metaPixelIdInput");
+      const tInp = document.getElementById("tiktokPixelIdInput");
+      if (mInp) mInp.value = metaPixelId;
+      if (tInp) tInp.value = tiktokPixelId;
+    }
     function applyStoreName(v) {
       if (!v) return;
       document.getElementById("storeNameDisplay").textContent = v; document.title = v + " | المتجر الرسمي";
@@ -2751,6 +3028,7 @@
 
     const savedName = localStorage.getItem("wp_store_name"); if (savedName) applyStoreName(savedName);
     const savedLogo = localStorage.getItem("wp_store_logo"); if (savedLogo) applyLogo(savedLogo);
+    if (metaPixelId || tiktokPixelId) applyPixels(metaPixelId, tiktokPixelId);
 
     if (db) {
       db.ref("products").on("value", snap => {
@@ -2797,6 +3075,10 @@
         if (val.storeName) applyStoreName(String(val.storeName));
         if (val.storeLogo) applyLogo(String(val.storeLogo));
         if (val.dhdApiToken) { dhdApiToken = String(val.dhdApiToken); localStorage.setItem("wp_dhd_api_token", dhdApiToken); }
+        const nextMeta = val.metaPixelId !== undefined ? String(val.metaPixelId) : metaPixelId;
+        const nextTt = val.tiktokPixelId !== undefined ? String(val.tiktokPixelId) : tiktokPixelId;
+        applyPixels(nextMeta, nextTt);
+        if (document.getElementById("adminModal").classList.contains("open")) renderAdminSettings();
       });
     }
 
