@@ -1756,7 +1756,8 @@
       const raw = String(name || "").trim();
       if (!raw) return "";
       const parts = raw.split(/\s*[-–—_]\s*/);
-      return (parts[0] || raw).trim();
+      const clean = (parts[0] || raw).trim();
+      return clean === "سيدي لخضر" ? "سيدي لعجال" : clean;
     }
 
     function normalizeCommuneKey(name) {
@@ -1964,7 +1965,7 @@
           const key = `${normalizeCommuneKey(dClean)}::${normalizeCommuneKey(commune)}`;
           if (seen.has(key)) return;
           seen.add(key);
-          const label = dClean && dClean !== "البلديات" ? `${commune} — دائرة ${dClean}` : commune;
+          const label = commune;
           result.push({ commune, daira: dClean, label });
         });
       });
