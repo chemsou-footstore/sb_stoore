@@ -28,197 +28,1199 @@
       --radius-lg: 20px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      background-color: var(--bg-beige); color: var(--text-main); min-height: 100vh;
-      padding-bottom: 94px; overflow-x: hidden;
+      background-color: var(--bg-beige);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 94px;
+      overflow-x: hidden;
       background-image:
         radial-gradient(circle at 90% 4%, rgba(29, 78, 216, 0.08), transparent 36%),
         radial-gradient(circle at 8% 28%, rgba(200, 138, 43, 0.08), transparent 35%);
     }
 
-    .app-shell { max-width: 490px; margin: 0 auto; padding: 0 16px; }
+    .app-shell {
+      max-width: 490px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
     .top-header {
-      position: sticky; top: 0; z-index: 40; background: rgba(246, 241, 233, 0.90);
-      backdrop-filter: blur(16px); padding: 13px 16px 10px; margin: 0 -16px 14px;
-      border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 241, 233, 0.90);
+      backdrop-filter: blur(16px);
+      padding: 13px 16px 10px;
+      margin: 0 -16px 14px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
+
     .icon-btn {
-      width: 42px; height: 42px; border-radius: 14px; background: var(--bg-surface);
-      border: 1px solid var(--border-light); color: var(--text-main); display: flex; align-items: center;
-      justify-content: center; font-size: 16px; cursor: pointer; position: relative; text-decoration: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
     }
+
     .badge-dot {
-      position: absolute; top: -4px; left: -4px; background: var(--danger); color: #fff;
-      font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 999px;
-      display: none; align-items: center; justify-content: center; padding: 0 4px;
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
     }
-    .badge-dot.has-updates { display: flex; }
-    .brand-center { text-align: center; user-select: none; }
-    .brand-title-row { display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+    .badge-dot.has-updates {
+      display: flex;
+    }
+
+    .brand-center {
+      text-align: center;
+      user-select: none;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
     .brand-bolt {
-      width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--royal-blue), #3b82f6);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; overflow: hidden;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--royal-blue), #3b82f6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #fff;
+      overflow: hidden;
     }
-    .brand-bolt img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-name { font-size: 19px; font-weight: 900; }
-    .brand-sub { font-size: 10px; font-weight: 800; color: var(--royal-blue); letter-spacing: 1.4px; margin-top: -2px; display: block; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .brand-bolt img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--royal-blue);
+      letter-spacing: 1.4px;
+      margin-top: -2px;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     .barrel-showcase-card {
-      background: linear-gradient(165deg, #ffffff 0%, #f3ece0 100%); border: 1px solid rgba(29, 78, 216, 0.18);
-      border-radius: var(--radius-xl); padding: 16px 12px 18px; margin-bottom: 18px; text-align: center;
+      background: linear-gradient(165deg, #ffffff 0%, #f3ece0 100%);
+      border: 1px solid rgba(29, 78, 216, 0.18);
+      border-radius: var(--radius-xl);
+      padding: 16px 12px 18px;
+      margin-bottom: 18px;
+      text-align: center;
       box-shadow: 0 16px 36px rgba(24, 32, 50, 0.08);
     }
-    .barrel-header { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; margin-bottom: 8px; }
-    .barrel-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--royal-blue); background: var(--royal-blue-soft); padding: 4px 11px; border-radius: 999px; }
-    .barrel-hint { font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
-    .barrel-stage { width: 100%; height: 225px; perspective: 1150px; display: flex; align-items: center; justify-content: center; position: relative; cursor: grab; touch-action: pan-y; user-select: none; }
-    .barrel-ring { width: 124px; height: 164px; position: relative; transform-style: preserve-3d; will-change: transform; }
-    .barrel-item { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; background: #fff; border: 2px solid #fff; box-shadow: 0 12px 26px rgba(24, 32, 50, 0.16); cursor: pointer; }
-    .barrel-item img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .barrel-item-label { position: absolute; bottom: 0; inset-x: 0; background: linear-gradient(to top, rgba(24, 32, 50, 0.85), transparent); color: #fff; font-size: 9.5px; font-weight: 800; padding: 14px 6px 5px; text-align: center; pointer-events: none; }
-    .barrel-empty { width: 100%; height: 100%; border: 2px dashed rgba(29, 78, 216, 0.22); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text-secondary); font-size: 12.5px; font-weight: 800; background: rgba(255, 255, 255, 0.65); }
-    .barrel-floor-glow { width: 240px; height: 24px; background: radial-gradient(ellipse at center, rgba(29, 78, 216, 0.22), transparent 72%); margin: -6px auto 8px; border-radius: 50%; }
-    .barrel-caption { font-size: 13px; font-weight: 800; margin-bottom: 10px; }
-    .barrel-caption span { color: var(--royal-blue); }
-    .barrel-cta { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark)); color: #fff; border: none; border-radius: 999px; padding: 9px 20px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 
-    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
-    .search-box { flex: 1; height: 46px; background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 15px; display: flex; align-items: center; padding: 0 6px 0 14px; gap: 10px; }
-    .search-box:focus-within { border-color: var(--royal-blue); }
-    .search-box input { width: 100%; background: transparent; border: none; outline: none; font-size: 13px; font-weight: 600; }
-    .search-submit-btn { height: 34px; padding: 0 12px; border-radius: 11px; border: none; background: var(--royal-blue); color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-    .filter-btn { width: 46px; height: 46px; border-radius: 15px; background: var(--bg-surface); border: 1px solid var(--border-light); color: var(--royal-blue); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .barrel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
 
-    .categories-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
-    .categories-strip::-webkit-scrollbar { display: none; }
-    .cat-item { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 72px; cursor: pointer; }
-    .cat-circle { width: 56px; height: 56px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-secondary); }
-    .cat-item.active .cat-circle { background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark)); color: #fff; border-color: var(--royal-blue); }
-    .cat-label { font-size: 11.5px; font-weight: 800; color: var(--text-secondary); white-space: nowrap; }
-    .cat-item.active .cat-label { color: var(--royal-blue); }
+    .barrel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--royal-blue);
+      background: var(--royal-blue-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .section-head h2 { font-size: 16.5px; font-weight: 900; }
-    .section-head button { background: none; border: none; color: var(--royal-blue); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .barrel-hint {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
 
-    .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
-    .empty-store-box { grid-column: 1 / -1; background: var(--bg-surface); border: 1px dashed var(--border-light); border-radius: var(--radius-lg); padding: 28px 16px; text-align: center; color: var(--text-secondary); font-size: 13px; font-weight: 800; }
-    .product-card { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; cursor: pointer; box-shadow: 0 8px 22px rgba(24, 32, 50, 0.05); }
-    .card-badge { position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--royal-blue); color: #fff; }
-    .card-badge.promo { background: var(--danger); }
-    .card-img-wrap { width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: var(--bg-cream); margin-bottom: 9px; }
-    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .card-title { font-size: 13px; font-weight: 900; line-height: 1.35; margin-bottom: 4px; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
-    .card-price { font-size: 13.5px; font-weight: 900; color: var(--royal-blue-dark); }
-    .card-price small { font-size: 10px; color: var(--royal-blue); font-weight: 800; }
-    .card-cart-btn { width: 32px; height: 32px; border-radius: 10px; background: var(--royal-blue); border: none; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .barrel-stage {
+      width: 100%;
+      height: 225px;
+      perspective: 1150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+    }
 
-    .support-strip { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 18px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .insta-link { color: var(--royal-blue); font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-    .insta-link:hover { text-decoration: underline; }
-    .call-direct-btn { background: rgba(13, 148, 136, 0.12); border: 1px solid rgba(13, 148, 136, 0.35); color: var(--success); padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .barrel-ring {
+      width: 124px;
+      height: 164px;
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 490px; height: 72px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-around; padding: 0 10px; z-index: 45; }
-    .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-size: 10.5px; font-weight: 800; cursor: pointer; background: none; border: none; width: 68px; text-decoration: none; }
-    .nav-tab.active { color: var(--royal-blue); }
-    .nav-center-fab { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark)); border: 4px solid var(--bg-beige); color: #fff; display: flex; align-items: center; justify-content: center; margin-top: -24px; cursor: pointer; font-size: 18px; }
+    .barrel-item {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 12px 26px rgba(24, 32, 50, 0.16);
+      cursor: pointer;
+    }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(24, 32, 50, 0.58); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
-    .modal-overlay.open { display: flex; }
-    .order-sheet { width: 100%; max-width: 490px; max-height: 94vh; overflow-y: auto; background: linear-gradient(180deg, #fbf8f3 0%, #f6f1e9 100%); border-top: 2px solid rgba(29, 78, 216, 0.25); border-radius: 30px 30px 0 0; padding: 14px 18px 28px; }
-    .sheet-handle { width: 44px; height: 4px; border-radius: 999px; background: rgba(24, 32, 50, 0.18); margin: 0 auto 12px; }
-    .sheet-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .close-sheet { width: 36px; height: 36px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-light); cursor: pointer; }
+    .barrel-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
 
-    .showcase-box { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 22px; padding: 12px; margin-bottom: 14px; text-align: center; }
-    .showcase-main-img { width: 100%; height: 245px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; background: var(--bg-cream); }
-    .thumbs-row { display: flex; justify-content: center; gap: 8px; overflow-x: auto; }
-    .thumb-btn { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
-    .thumb-btn.active { border-color: var(--royal-blue); }
-    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .barrel-item-label {
+      position: absolute;
+      bottom: 0;
+      inset-x: 0;
+      background: linear-gradient(to top, rgba(24, 32, 50, 0.85), transparent);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 14px 6px 5px;
+      text-align: center;
+      pointer-events: none;
+    }
 
-    .variants-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .variant-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: var(--bg-surface); border: 1.5px solid var(--border-light); font-size: 11.5px; font-weight: 800; cursor: pointer; transition: 0.15s; }
-    .variant-chip.active { border-color: var(--royal-blue); background: var(--royal-blue-soft); color: var(--royal-blue-dark); }
-    .variant-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); }
+    .barrel-empty {
+      width: 100%;
+      height: 100%;
+      border: 2px dashed rgba(29, 78, 216, 0.22);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.65);
+    }
 
-    .custom-option-box { background: var(--bg-surface); border: 1px solid rgba(29, 78, 216, 0.22); border-radius: 16px; padding: 11px 12px; margin-bottom: 11px; }
-    .custom-option-title { font-size: 12.5px; font-weight: 900; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
-    .custom-option-title span { font-size: 10.5px; font-weight: 800; color: var(--royal-blue); background: var(--royal-blue-soft); padding: 2px 8px; border-radius: 999px; }
+    .barrel-floor-glow {
+      width: 240px;
+      height: 24px;
+      background: radial-gradient(ellipse at center, rgba(29, 78, 216, 0.22), transparent 72%);
+      margin: -6px auto 8px;
+      border-radius: 50%;
+    }
 
-    .luxury-form-card { background: var(--bg-surface); border: 1px solid rgba(29, 78, 216, 0.24); border-radius: 22px; padding: 16px; margin-top: 10px; }
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .input-field { position: relative; margin-bottom: 10px; }
-    .form-grid-2 .input-field { margin-bottom: 0; }
-    .input-field i { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--royal-blue); font-size: 13.5px; pointer-events: none; }
-    .input-field input, .input-field select { width: 100%; height: 46px; background: var(--bg-cream); border: 1px solid var(--border-light); border-radius: 13px; padding: 0 36px 0 12px; font-size: 12.5px; font-weight: 700; outline: none; color: var(--text-main); }
-    .input-field input:focus, .input-field select:focus { border-color: var(--royal-blue); background: #fff; }
-    .input-field select:disabled { opacity: 0.55; cursor: not-allowed; }
+    .barrel-caption {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
 
-    .delivery-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
-    .deliv-option { background: var(--bg-cream); border: 1px solid var(--border-light); border-radius: 13px; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; font-weight: 800; color: var(--text-secondary); cursor: pointer; }
-    .deliv-option.active { border-color: var(--royal-blue); background: var(--royal-blue-soft); color: var(--royal-blue-dark); }
+    .barrel-caption span {
+      color: var(--royal-blue);
+    }
 
-    .summary-box { background: var(--bg-cream); border: 1px dashed rgba(24, 32, 50, 0.16); border-radius: 14px; padding: 11px 13px; margin-bottom: 14px; }
-    .summary-line { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
-    .summary-line.total { border-top: 1px solid var(--border-light); padding-top: 7px; margin-top: 5px; margin-bottom: 0; font-size: 15px; font-weight: 900; color: var(--text-main); }
+    .barrel-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark));
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-    .submit-row { display: flex; gap: 10px; align-items: center; }
-    .qty-stepper { display: flex; align-items: center; background: var(--bg-cream); border: 1px solid var(--border-light); border-radius: 14px; height: 50px; padding: 0 6px; }
-    .qty-stepper button { width: 32px; height: 36px; background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; }
-    .qty-stepper span { min-width: 30px; text-align: center; font-size: 15px; font-weight: 900; }
-    .btn-order-now { flex: 1; height: 50px; border-radius: 15px; background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark)); border: none; color: #fff; font-size: 15px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
 
-    /* Tracking Modal */
-    .track-card { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 18px; padding: 13px; margin-bottom: 10px; }
-    .track-card.is-new { border-color: var(--danger); box-shadow: 0 6px 18px rgba(220, 38, 38, 0.10); }
-    .new-tag { background: var(--danger); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; margin-right: 5px; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+    .search-box {
+      flex: 1;
+      height: 46px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      padding: 0 6px 0 14px;
+      gap: 10px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--royal-blue);
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .search-submit-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: none;
+      background: var(--royal-blue);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .filter-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--royal-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .categories-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+
+    .categories-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-width: 72px;
+      cursor: pointer;
+    }
+
+    .cat-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-secondary);
+    }
+
+    .cat-item.active .cat-circle {
+      background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark));
+      color: #fff;
+      border-color: var(--royal-blue);
+    }
+
+    .cat-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .cat-item.active .cat-label {
+      color: var(--royal-blue);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      font-size: 16.5px;
+      font-weight: 900;
+    }
+
+    .section-head button {
+      background: none;
+      border: none;
+      color: var(--royal-blue);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .empty-store-box {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .product-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(24, 32, 50, 0.05);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--royal-blue);
+      color: #fff;
+    }
+
+    .card-badge.promo {
+      background: var(--danger);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-cream);
+      margin-bottom: 9px;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .card-price {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--royal-blue-dark);
+    }
+
+    .card-price small {
+      font-size: 10px;
+      color: var(--royal-blue);
+      font-weight: 800;
+    }
+
+    .card-cart-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--royal-blue);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .support-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .insta-link {
+      color: var(--royal-blue);
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .insta-link:hover {
+      text-decoration: underline;
+    }
+
+    .call-direct-btn {
+      background: rgba(13, 148, 136, 0.12);
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      color: var(--success);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 490px;
+      height: 72px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 45;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 68px;
+      text-decoration: none;
+    }
+
+    .nav-tab.active {
+      color: var(--royal-blue);
+    }
+
+    .nav-center-fab {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark));
+      border: 4px solid var(--bg-beige);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -24px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 32, 50, 0.58);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .order-sheet {
+      width: 100%;
+      max-width: 490px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fbf8f3 0%, #f6f1e9 100%);
+      border-top: 2px solid rgba(29, 78, 216, 0.25);
+      border-radius: 30px 30px 0 0;
+      padding: 14px 18px 28px;
+    }
+
+    .sheet-handle {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(24, 32, 50, 0.18);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .close-sheet {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+    }
+
+    .showcase-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .showcase-main-img {
+      width: 100%;
+      height: 245px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      background: var(--bg-cream);
+    }
+
+    .thumbs-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .thumb-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--royal-blue);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .variants-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .variant-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .variant-chip.active {
+      border-color: var(--royal-blue);
+      background: var(--royal-blue-soft);
+      color: var(--royal-blue-dark);
+    }
+
+    .variant-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .custom-option-box {
+      background: var(--bg-surface);
+      border: 1px solid rgba(29, 78, 216, 0.22);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 11px;
+    }
+
+    .custom-option-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-option-title span {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--royal-blue);
+      background: var(--royal-blue-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .luxury-form-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(29, 78, 216, 0.24);
+      border-radius: 22px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .input-field {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 .input-field {
+      margin-bottom: 0;
+    }
+
+    .input-field i {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--royal-blue);
+      font-size: 13.5px;
+      pointer-events: none;
+    }
+
+    .input-field input,
+    .input-field select {
+      width: 100%;
+      height: 46px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 13px;
+      padding: 0 36px 0 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      color: var(--text-main);
+    }
+
+    .input-field input:focus,
+    .input-field select:focus {
+      border-color: var(--royal-blue);
+      background: #fff;
+    }
+
+    .input-field select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .delivery-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .deliv-option {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .deliv-option.active {
+      border-color: var(--royal-blue);
+      background: var(--royal-blue-soft);
+      color: var(--royal-blue-dark);
+    }
+
+    .summary-box {
+      background: var(--bg-cream);
+      border: 1px dashed rgba(24, 32, 50, 0.16);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .summary-line.total {
+      border-top: 1px solid var(--border-light);
+      padding-top: 7px;
+      margin-top: 5px;
+      margin-bottom: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      height: 50px;
+      padding: 0 6px;
+    }
+
+    .qty-stepper button {
+      width: 32px;
+      height: 36px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-stepper span {
+      min-width: 30px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .btn-order-now {
+      flex: 1;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark));
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .track-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .track-card.is-new {
+      border-color: var(--danger);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.10);
+    }
+
+    .new-tag {
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 5px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
     .st-seen { background: rgba(29, 78, 216, 0.12); color: var(--royal-blue-dark); }
     .st-prep { background: rgba(200, 138, 43, 0.16); color: #92400e; }
     .st-ship { background: rgba(13, 148, 136, 0.14); color: var(--success); }
     .st-road { background: rgba(16, 185, 129, 0.18); color: #065f46; }
     .st-delivered { background: rgba(234, 88, 12, 0.18); color: #9a3412; }
-    .status-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
-    .status-step { height: 5px; border-radius: 999px; background: rgba(24, 32, 50, 0.10); }
-    .status-step.active { background: var(--royal-blue); }
 
-    .admin-panel { background: var(--bg-surface); border: 2px solid var(--royal-blue); border-radius: 24px; padding: 16px; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; }
-    .admin-input, .admin-select, .admin-textarea { width: 100%; background: var(--bg-cream); border: 1px solid var(--border-light); border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-bottom: 7px; }
-    .admin-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
-    .admin-tab-btn { padding: 8px 2px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-cream); font-size: 10.5px; font-weight: 800; cursor: pointer; }
-    .admin-tab-btn.active { background: var(--royal-blue); color: #fff; border-color: var(--royal-blue); }
+    .status-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+    }
 
-    .choice-builder-box { background: var(--bg-cream); border: 1px solid rgba(29, 78, 216, 0.22); border-radius: 12px; padding: 9px; margin-bottom: 9px; }
-    .choice-builder-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--royal-blue); }
-    .choice-row-item { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; }
-    .choice-row-item input { flex: 1; background: #fff; border: 1px solid var(--border-light); border-radius: 8px; padding: 6px 9px; font-size: 11.5px; font-weight: 700; outline: none; }
+    .status-step {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(24, 32, 50, 0.10);
+    }
+
+    .status-step.active {
+      background: var(--royal-blue);
+    }
+
+    .admin-panel {
+      background: var(--bg-surface);
+      border: 2px solid var(--royal-blue);
+      border-radius: 24px;
+      padding: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .admin-input,
+    .admin-select,
+    .admin-textarea {
+      width: 100%;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .admin-tab-btn {
+      padding: 8px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-cream);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-tab-btn.active {
+      background: var(--royal-blue);
+      color: #fff;
+      border-color: var(--royal-blue);
+    }
+
+    .choice-builder-box {
+      background: var(--bg-cream);
+      border: 1px solid rgba(29, 78, 216, 0.22);
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 9px;
+    }
+
+    .choice-builder-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--royal-blue);
+    }
+
+    .choice-row-item {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .choice-row-item input {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      outline: none;
+    }
 
     .featured-toggle-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #eff6ff; border: 1px solid rgba(29, 78, 216, 0.25); border-radius: 11px;
-      padding: 8px 11px; margin-bottom: 9px; cursor: pointer; font-size: 11.5px; font-weight: 800; color: var(--royal-blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid rgba(29, 78, 216, 0.25);
+      border-radius: 11px;
+      padding: 8px 11px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--royal-blue-dark);
     }
-    .featured-toggle-box input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--royal-blue); cursor: pointer; }
 
-    .color-slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 9px; }
-    .color-slot-card { background: var(--bg-cream); border: 1.5px solid var(--border-light); border-radius: 10px; padding: 6px; }
-    .color-slot-card.cover-slot { border-color: var(--royal-blue); background: #eff6ff; }
-    .color-slot-top { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 800; margin-bottom: 4px; }
-    .color-slot-thumb { width: 100%; height: 42px; border-radius: 6px; object-fit: cover; margin-bottom: 4px; display: block; }
+    .featured-toggle-box input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--royal-blue);
+      cursor: pointer;
+    }
 
-    .prod-row-admin { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg-cream); border: 1px solid var(--border-light); border-radius: 10px; padding: 8px; }
-    .order-card-admin { display: flex; gap: 10px; align-items: flex-start; background: var(--bg-cream); border: 1px solid var(--border-light); border-radius: 14px; padding: 10px; }
-    .order-card-admin img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-    .order-thumb-fallback { width: 56px; height: 56px; border-radius: 10px; background: var(--royal-blue-soft); color: var(--royal-blue); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .color-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 9px;
+    }
 
-    .admin-btn-primary { width: 100%; height: 40px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark)); color: #fff; font-size: 12.5px; font-weight: 900; cursor: pointer; }
-    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-140%); background: var(--text-main); color: #fff; padding: 12px 18px; border-radius: 16px; font-size: 12.5px; font-weight: 800; z-index: 250; transition: transform 0.3s ease; max-width: 92vw; text-align: center; }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .sync-status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(13, 148, 136, 0.12); color: var(--success); margin-bottom: 10px; }
+    .color-slot-card {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    .color-slot-card.cover-slot {
+      border-color: var(--royal-blue);
+      background: #eff6ff;
+    }
+
+    .color-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .color-slot-thumb {
+      width: 100%;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .prod-row-admin {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .order-card-admin {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .order-card-admin img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .order-thumb-fallback {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: var(--royal-blue-soft);
+      color: var(--royal-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .admin-btn-primary {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--royal-blue-dark));
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      background: var(--text-main);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      font-weight: 800;
+      z-index: 250;
+      transition: transform 0.3s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(13, 148, 136, 0.12);
+      color: var(--success);
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -227,7 +1229,9 @@
 
   <div class="app-shell">
     <header class="top-header">
-      <button type="button" class="icon-btn" onclick="scrollToProducts()"><i class="fa-solid fa-bars-staggered"></i></button>
+      <button type="button" class="icon-btn" onclick="scrollToProducts()">
+        <i class="fa-solid fa-bars-staggered"></i>
+      </button>
       <div class="brand-center">
         <div class="brand-title-row">
           <span class="brand-bolt" id="brandLogoBox"><i class="fa-solid fa-bolt"></i></span>
@@ -236,8 +1240,13 @@
         <span class="brand-sub">FUTURE. CONNECTED.</span>
       </div>
       <div class="header-actions">
-        <a href="tel:0696634941" class="icon-btn" title="اتصال مباشر 0696634941"><i class="fa-solid fa-phone-volume" style="color: var(--royal-blue);"></i></a>
-        <button type="button" class="icon-btn" title="تتبع الطلب" onclick="openTrackModal()"><i class="fa-solid fa-truck-fast" style="color: var(--royal-blue);"></i><span class="badge-dot" id="ordersCountBadge">0</span></button>
+        <a href="tel:0696634941" class="icon-btn" title="اتصال مباشر 0696634941">
+          <i class="fa-solid fa-phone-volume" style="color: var(--royal-blue);"></i>
+        </a>
+        <button type="button" class="icon-btn" title="تتبع الطلب" onclick="openTrackModal()">
+          <i class="fa-solid fa-truck-fast" style="color: var(--royal-blue);"></i>
+          <span class="badge-dot" id="ordersCountBadge">0</span>
+        </button>
       </div>
     </header>
 
@@ -246,10 +1255,15 @@
         <span class="barrel-pill"><i class="fa-solid fa-star"></i> أبرز منتجاتنا</span>
         <span class="barrel-hint">اسحب للتدوير أو اضغط للطلب</span>
       </div>
-      <div class="barrel-stage" id="barrelStage"><div class="barrel-ring" id="barrelRing"></div></div>
+      <div class="barrel-stage" id="barrelStage">
+        <div class="barrel-ring" id="barrelRing"></div>
+      </div>
       <div class="barrel-floor-glow"></div>
       <div class="barrel-caption">تشكيلة <span>SB STORE</span> الحصرية • دفع عند الاستلام</div>
-      <button type="button" class="barrel-cta" onclick="scrollToProducts()"><span>اكتشف جميع المنتجات</span><i class="fa-solid fa-arrow-left"></i></button>
+      <button type="button" class="barrel-cta" onclick="scrollToProducts()">
+        <span>اكتشف جميع المنتجات</span>
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
     </section>
 
     <div class="search-row">
@@ -258,11 +1272,18 @@
         <input type="text" id="searchInput" placeholder="ابحث عن منتج (مثال: كوفير آيفون)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') executeSearchAction()" />
         <button type="button" class="search-submit-btn" onclick="executeSearchAction()">بحث</button>
       </div>
-      <button type="button" class="filter-btn" onclick="resetFilters()"><i class="fa-solid fa-sliders"></i></button>
+      <button type="button" class="filter-btn" onclick="resetFilters()">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
     </div>
 
     <div class="categories-strip" id="categoriesStrip"></div>
-    <div class="section-head" id="productsSection"><h2>منتجاتنا المختارة</h2><button type="button" onclick="resetFilters()">عرض الكل</button></div>
+
+    <div class="section-head" id="productsSection">
+      <h2>منتجاتنا المختارة</h2>
+      <button type="button" onclick="resetFilters()">عرض الكل</button>
+    </div>
+
     <div class="products-grid" id="productsGrid"></div>
 
     <div class="support-strip">
@@ -274,16 +1295,33 @@
           </a> • متاحون يومياً
         </div>
       </div>
-      <a href="tel:0696634941" class="call-direct-btn"><i class="fa-solid fa-phone"></i><span>0696634941</span></a>
+      <a href="tel:0696634941" class="call-direct-btn">
+        <i class="fa-solid fa-phone"></i>
+        <span>0696634941</span>
+      </a>
     </div>
   </div>
 
   <nav class="bottom-nav">
-    <button type="button" class="nav-tab active" onclick="resetFilters(); window.scrollTo({top:0, behavior:'smooth'})"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
-    <button type="button" class="nav-tab" onclick="scrollToProducts()"><i class="fa-solid fa-table-cells-large"></i><span>الأقسام</span></button>
-    <button type="button" class="nav-center-fab" onclick="openTrackModal()" title="تتبع الطلب"><i class="fa-solid fa-truck-fast"></i></button>
-    <button type="button" class="nav-tab" onclick="scrollToRotatingShowcase()"><i class="fa-solid fa-star"></i><span>أبرز منتجاتنا</span></button>
-    <a href="tel:0696634941" class="nav-tab"><i class="fa-solid fa-phone-volume"></i><span>اتصل بنا</span></a>
+    <button type="button" class="nav-tab active" onclick="resetFilters(); window.scrollTo({top:0, behavior:'smooth'})">
+      <i class="fa-solid fa-house"></i>
+      <span>الرئيسية</span>
+    </button>
+    <button type="button" class="nav-tab" onclick="scrollToProducts()">
+      <i class="fa-solid fa-table-cells-large"></i>
+      <span>الأقسام</span>
+    </button>
+    <button type="button" class="nav-center-fab" onclick="openTrackModal()" title="تتبع الطلب">
+      <i class="fa-solid fa-truck-fast"></i>
+    </button>
+    <button type="button" class="nav-tab" onclick="scrollToRotatingShowcase()">
+      <i class="fa-solid fa-star"></i>
+      <span>أبرز منتجاتنا</span>
+    </button>
+    <a href="tel:0696634941" class="nav-tab">
+      <i class="fa-solid fa-phone-volume"></i>
+      <span>اتصل بنا</span>
+    </a>
   </nav>
 
   <!-- Order Tracking Modal -->
@@ -291,8 +1329,12 @@
     <div class="order-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-top-bar">
-        <span style="font-size: 13.5px; font-weight: 900; color: var(--royal-blue);"><i class="fa-solid fa-truck-fast"></i> تتبع حالة الطلب</span>
-        <button type="button" class="close-sheet" onclick="closeTrackModal()"><i class="fa-solid fa-xmark"></i></button>
+        <span style="font-size: 13.5px; font-weight: 900; color: var(--royal-blue);">
+          <i class="fa-solid fa-truck-fast"></i> تتبع حالة الطلب
+        </span>
+        <button type="button" class="close-sheet" onclick="closeTrackModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
       <div class="luxury-form-card" style="margin-top:0; margin-bottom:12px;">
         <div class="input-field" style="margin-bottom:8px;">
@@ -300,7 +1342,8 @@
           <input type="tel" id="trackPhoneInput" placeholder="أدخل رقم الهاتف الذي طلبت به..." onkeydown="if(event.key==='Enter') runOrderTracking()" />
         </div>
         <button type="button" class="btn-order-now" style="height:44px; font-size:13.5px;" onclick="runOrderTracking()">
-          <i class="fa-solid fa-magnifying-glass-location"></i><span>تتبع طلبي الآن</span>
+          <i class="fa-solid fa-magnifying-glass-location"></i>
+          <span>تتبع طلبي الآن</span>
         </button>
       </div>
       <div id="trackResultsList"></div>
@@ -312,13 +1355,19 @@
     <div class="order-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-top-bar">
-        <span style="font-size: 12px; font-weight: 800; color: var(--royal-blue);"><i class="fa-solid fa-shield-halved"></i> الدفع عند الاستلام • DHD Express</span>
-        <button type="button" class="close-sheet" onclick="closeProductModal()"><i class="fa-solid fa-xmark"></i></button>
+        <span style="font-size: 12px; font-weight: 800; color: var(--royal-blue);">
+          <i class="fa-solid fa-shield-halved"></i> الدفع عند الاستلام • DHD Express
+        </span>
+        <button type="button" class="close-sheet" onclick="closeProductModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
+
       <div class="showcase-box">
         <img id="modalMainImg" class="showcase-main-img" src="" alt="" />
         <div class="thumbs-row" id="modalThumbsRow"></div>
       </div>
+
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
         <div>
           <h3 id="modalProdTitle" style="font-size:18px; font-weight:900;"></h3>
@@ -340,8 +1389,14 @@
       <div class="luxury-form-card">
         <form id="orderForm" onsubmit="submitOrder(event)">
           <div class="form-grid-2">
-            <div class="input-field"><i class="fa-solid fa-user"></i><input type="text" id="custName" placeholder="الاسم واللقب *" required /></div>
-            <div class="input-field"><i class="fa-solid fa-phone"></i><input type="tel" id="custPhone" placeholder="رقم الهاتف *" required /></div>
+            <div class="input-field">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="custName" placeholder="الاسم واللقب *" required />
+            </div>
+            <div class="input-field">
+              <i class="fa-solid fa-phone"></i>
+              <input type="tel" id="custPhone" placeholder="رقم الهاتف *" required />
+            </div>
           </div>
 
           <div class="form-grid-2">
@@ -364,17 +1419,41 @@
           </div>
 
           <div class="delivery-toggle">
-            <div class="deliv-option active" id="delivHome" onclick="setDeliveryType('home')"><i class="fa-solid fa-house-chimney"></i><span>توصيل للمنزل</span></div>
-            <div class="deliv-option" id="delivOffice" onclick="setDeliveryType('office')"><i class="fa-solid fa-building-circle-check"></i><span>مكتب التوصيل</span></div>
+            <div class="deliv-option active" id="delivHome" onclick="setDeliveryType('home')">
+              <i class="fa-solid fa-house-chimney"></i>
+              <span>توصيل للمنزل</span>
+            </div>
+            <div class="deliv-option" id="delivOffice" onclick="setDeliveryType('office')">
+              <i class="fa-solid fa-building-circle-check"></i>
+              <span>مكتب التوصيل</span>
+            </div>
           </div>
+
           <div class="summary-box">
-            <div class="summary-line"><span>سعر المنتج (<span id="sumQty">1</span>):</span><span id="sumSubtotal">0 دج</span></div>
-            <div class="summary-line"><span>التوصيل (<span id="sumDelivLabel">للمنزل</span>):</span><span id="sumShipping">اختر الولاية</span></div>
-            <div class="summary-line total"><span>المبلغ الإجمالي:</span><span id="sumTotal">0 دج</span></div>
+            <div class="summary-line">
+              <span>سعر المنتج (<span id="sumQty">1</span>):</span>
+              <span id="sumSubtotal">0 دج</span>
+            </div>
+            <div class="summary-line">
+              <span>التوصيل (<span id="sumDelivLabel">للمنزل</span>):</span>
+              <span id="sumShipping">اختر الولاية</span>
+            </div>
+            <div class="summary-line total">
+              <span>المبلغ الإجمالي:</span>
+              <span id="sumTotal">0 دج</span>
+            </div>
           </div>
+
           <div class="submit-row">
-            <div class="qty-stepper"><button type="button" onclick="changeQty(1)">+</button><span id="qtyValue">1</span><button type="button" onclick="changeQty(-1)">-</button></div>
-            <button type="submit" class="btn-order-now"><i class="fa-solid fa-check-double"></i><span>تأكيد الطلب الآن</span></button>
+            <div class="qty-stepper">
+              <button type="button" onclick="changeQty(1)">+</button>
+              <span id="qtyValue">1</span>
+              <button type="button" onclick="changeQty(-1)">-</button>
+            </div>
+            <button type="submit" class="btn-order-now">
+              <i class="fa-solid fa-check-double"></i>
+              <span>تأكيد الطلب الآن</span>
+            </button>
           </div>
         </form>
       </div>
@@ -385,8 +1464,12 @@
   <div class="modal-overlay" id="passwordGateModal" onclick="if(event.target===this) closePasswordGate()">
     <div class="admin-panel" style="max-width:380px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:15px; color:var(--royal-blue);"><i class="fa-solid fa-shield-halved"></i> تحقق الدخول</h3>
-        <button type="button" class="close-sheet" onclick="closePasswordGate()"><i class="fa-solid fa-xmark"></i></button>
+        <h3 style="font-size:15px; color:var(--royal-blue);">
+          <i class="fa-solid fa-shield-halved"></i> تحقق الدخول
+        </h3>
+        <button type="button" class="close-sheet" onclick="closePasswordGate()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
       <input type="password" id="secretAdminPassInput" class="admin-input" placeholder="أدخل كلمة المرور السرية..." onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
       <button type="button" class="admin-btn-primary" onclick="verifyAdminPassword()">دخول إلى لوحة التحكم</button>
@@ -397,10 +1480,18 @@
   <div class="modal-overlay" id="adminModal" onclick="if(event.target===this) closeAdminModal()">
     <div class="admin-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h3 style="font-size:15px; color:var(--royal-blue);"><i class="fa-solid fa-lock"></i> لوحة تحكم SB STORE</h3>
-        <button type="button" class="close-sheet" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i></button>
+        <h3 style="font-size:15px; color:var(--royal-blue);">
+          <i class="fa-solid fa-lock"></i> لوحة تحكم SB STORE
+        </h3>
+        <button type="button" class="close-sheet" onclick="closeAdminModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="sync-status-pill" id="firebaseSyncPill"><i class="fa-solid fa-cloud-bolt"></i><span>متصل بـ Firebase Realtime Database (europe-west1)</span></div>
+
+      <div class="sync-status-pill" id="firebaseSyncPill">
+        <i class="fa-solid fa-cloud-bolt"></i>
+        <span>متصل بـ Firebase Realtime Database (europe-west1)</span>
+      </div>
 
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn active" id="tabAddBtn" onclick="switchAdminTab('add')">منتج</button>
@@ -422,10 +1513,12 @@
           <input type="number" id="newProdPrice" class="admin-input" placeholder="السعر (دج) *" />
           <select id="newProdCategory" class="admin-select" onchange="onNewProdCategorySelectChange()"></select>
         </div>
+
         <div id="inlineNewCategoryBox" style="display:none; gap:6px; margin-bottom:7px; align-items:center;">
           <input type="text" id="inlineNewCatNameInput" class="admin-input" placeholder="اكتب اسم القسم الجديد هنا..." style="margin:0; flex:1; background:#fff; border-color:var(--royal-blue);" onkeydown="if(event.key==='Enter'){ event.preventDefault(); createInlineCategory(); }" />
           <button type="button" onclick="createInlineCategory()" style="background:var(--royal-blue); color:#fff; border:none; border-radius:9px; height:35px; padding:0 12px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;">حفظ القسم</button>
         </div>
+
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <input type="text" id="newProdBadge" class="admin-input" placeholder="الحالة" />
           <input type="text" id="newProdDesc" class="admin-input" placeholder="وصف المنتج" />
@@ -449,6 +1542,7 @@
           <span style="font-size:11px; font-weight:800; color:var(--royal-blue);">الألوان والصور (حتى 10 • 1 = الواجهة):</span>
           <button type="button" onclick="addColorSlot()" style="background:var(--text-main); color:#fff; border:none; border-radius:8px; padding:4px 9px; font-size:10.5px; font-weight:800; cursor:pointer;">+ لون</button>
         </div>
+
         <div class="color-slots-grid" id="colorSlotsGrid"></div>
 
         <button type="button" class="admin-btn-primary" id="publishProdBtn" onclick="saveProductForm()">نشر المنتج الآن</button>
@@ -497,33 +1591,40 @@
 
         <label style="font-size:11px; font-weight:800; color:var(--text-secondary); display:block; margin-bottom:3px;">1. اختر الولاية لتعديل الأسعار:</label>
         <select id="shippingWilayaSelect" class="admin-select" onchange="loadShippingEditor()"></select>
+
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <input type="number" id="editHomePrice" class="admin-input" placeholder="سعر الولاية للمنزل (دج)" />
           <input type="number" id="editOfficePrice" class="admin-input" placeholder="سعر الولاية للمكتب (دج)" />
         </div>
+
         <button type="button" class="admin-btn-primary" onclick="saveWilayaShipping()" style="margin-bottom:10px;">حفظ السعر الافتراضي للولاية</button>
 
         <div style="background:var(--bg-cream); border:1px solid var(--border-light); border-radius:12px; padding:9px; margin-bottom:10px;">
           <div style="font-size:11px; font-weight:900; color:var(--royal-blue-dark); margin-bottom:6px;">
-            <i class="fa-solid fa-sliders"></i> تخصيص سعر خاص لدائرة أو بلدية محددة داخل الولاية:
+            <i class="fa-solid fa-sliders"></i> تخصيص سعر خاص لبلدية محددة داخل الولاية:
           </div>
-          <select id="shippingDairaSelect" class="admin-select" onchange="onShippingEditorDairaChange()"></select>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
+
+          <select id="shippingDairaSelect" class="admin-select" style="display:none;" onchange="onShippingEditorDairaChange()"></select>
+          <div style="display:none; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
             <input type="number" id="editDairaHomePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر الدائرة منزل (اختياري)" />
             <input type="number" id="editDairaOfficePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر الدائرة مكتب (اختياري)" />
           </div>
-          <button type="button" onclick="saveDairaShipping()" style="width:100%; height:34px; border:none; border-radius:8px; background:var(--text-main); color:#fff; font-weight:800; font-size:11px; cursor:pointer; margin-bottom:8px;">حفظ سعر الدائرة المحددة</button>
 
           <select id="shippingCommuneSelect" class="admin-select" onchange="loadCommuneEditor()"></select>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
             <input type="number" id="editCommuneHomePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر البلدية منزل (اختياري)" />
             <input type="number" id="editCommuneOfficePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر البلدية مكتب (اختياري)" />
           </div>
-          <button type="button" onclick="saveCommuneShipping()" style="width:100%; height:34px; border:none; border-radius:8px; background:var(--success); color:#fff; font-weight:800; font-size:11px; cursor:pointer;">حفظ سعر البلدية المحددة</button>
+
+          <button type="button" onclick="saveCommuneShipping()" style="width:100%; height:34px; border:none; border-radius:8px; background:var(--success); color:#fff; font-weight:800; font-size:11px; cursor:pointer;">
+            حفظ سعر البلدية المحددة
+          </button>
         </div>
 
         <textarea id="wilayasJsonInput" rows="3" class="admin-textarea" placeholder="أو الصق محتوى JSON للولايات والدوائر والبلديات هنا..."></textarea>
-        <button type="button" onclick="importWilayasJson()" style="width:100%; height:36px; border:none; border-radius:10px; background:var(--royal-blue-dark); color:#fff; font-weight:800; font-size:11.5px; cursor:pointer;">تطبيق JSON</button>
+        <button type="button" onclick="importWilayasJson()" style="width:100%; height:36px; border:none; border-radius:10px; background:var(--royal-blue-dark); color:#fff; font-weight:800; font-size:11.5px; cursor:pointer;">
+          تطبيق JSON
+        </button>
       </div>
 
       <!-- Settings -->
@@ -571,681 +1672,64 @@
     };
 
     const WILAYAS_OFFICIAL_DAIRAS = {
-      "01": {
-        "أدرار": ["أدرار", "تيمياوين"],
-        "أولف": ["أولف", "تسابيت", "تيمقطن"],
-        "رقان": ["رقان", "سالي"],
-        "أوقروت": ["أوقروت", "دلدول", "متارفة"],
-        "تيمي": ["تيمي"],
-        "زاوية كنتة": ["زاوية كنتة", "إنظغ"]
-      },
-      "02": {
-        "الشلف": ["الشلف", "أم الدروع", "Sendjas"],
-        "تنس": ["تنس", "سيدي عكاشة", "بني حواء"],
-        "الكريمية": ["الكريمية", "بني بوعتاب", "هرنفة"],
-        "تاجنة": ["تاجنة", "الرحمة", "بني راشد"],
-        "أبو الحسن": ["أبو الحسن", "تلعصة", "بنايرية"],
-        "الزبوجة": ["الزبوجة", "بني زغيب", "وادي الفضة"],
-        "بوقادير": ["بوقادير", "وادي سلي", "صبحة"],
-        "عين مران": ["عين مران", "الحجاج"],
-        "أولاد فارس": ["أولاد فارس", "بني راشد", "الأبيض مجاجة"],
-        "وادي الفضة": ["وادي الفضة", "الشطية"]
-      },
-      "03": {
-        "الأغواط": ["الأغواط"],
-        "أفلو": ["أفلو", "سبgag", "وادي مزي"],
-        "قصر الحيران": ["قصر الحيران", "بن ناصر بن شهرة"],
-        "سيدي مخلوف": ["سيدي مخلوف", "تاويالة"],
-        "حاسي الرمل": ["حاسي الرمل", "حاسي الدلاعة"],
-        "عين ماضي": ["عين ماضي", "تاجموت", "الخنق"],
-        "قلتة سيدي سعد": ["قلتة سيدي سعد", "العسافية"],
-        "بريدة": ["بريدة", "الحويطة"],
-        "الغيشة": ["الغيشة"],
-        "سبقاق": ["سبقاق"]
-      },
-      "04": {
-        "أم البواقي": ["أم البواقي", "عين ببوش"],
-        "عين البيضاء": ["عين البيضاء", "فكرينة", "الزرق", "بير الشهداء"],
-        "عين مليلة": ["عين مليلة", "أولاد حملة", "أولاد قاسم"],
-        "مسكيانة": ["مسكيانة", "بحير الشرقي", "الرحية"],
-        "سوق نعمان": ["سوق نعمان", "أولاد زواي"],
-        "قصر الصباحي": ["قصر الصباحي", "بوحاتم"],
-        "الضلعة": ["الضلعة", "جحلي"],
-        "فكيرينة": ["فكيرينة"],
-        "سيقوس": ["سيقوس", "البلالة"],
-        "عين كرشة": ["عين كرشة", "الهميلية", "أولاد نعار"],
-        "الرحية": ["الرحية"],
-        "البلالة": ["البلالة"]
-      },
-      "05": {
-        "باتنة": ["باتنة", "فسديس", "وادي الشعبة"],
-        "أريس": ["أريس", "تيغanimine"],
-        "بريكة": ["بريكة", "بيطام", "الجزار", "أولاد عمار", "سقانة"],
-        "مروانة": ["مروانة", "حيدوسة", "قصر بلزمة"],
-        "نقاوس": ["نقاوس", "بومقر"],
-        "رأس العيون": ["رأس العيون", "الرحبات", "أولاد سلام"],
-        "تازولت": ["تازولت", "عين التوتة"],
-        "ثنية العابد": ["ثنية العابد", "إشمول"],
-        "المعذر": ["المعذر", "جرمة"],
-        "سريانة": ["سريانة", "لاز"],
-        "عين جاسر": ["عين جاسر"],
-        "منعة": ["منعة", "تيغرغار"],
-        "إيشمول": ["إيشمول"],
-        "عین التوتة": ["عين التوتة", "بني فضالة"],
-        "تيغanimine": ["تيغanimine"],
-        "أولاد سي سليمان": ["أولاد سي سليمان", "تالخمت"],
-        "تيمقاد": ["تيمقاد", "أولاد فاضل"],
-        "المدوكال": ["المدوكال"],
-        "الشمرة": ["الشمرة"],
-        "بوزينة": ["بوزينة", "لارباع"],
-        "الجزار": ["الجزار"],
-        "تكوت": ["تكوت", "غسيرة"]
-      },
-      "06": {
-        "بجاية": ["بجاية", "تالة حمزة"],
-        "أميزور": ["أميزور", "بني معوش", "سماش", "أيت إسماعيل"],
-        "أقبو": ["أقبو", "إغيل علي", "أيت رزق", "تامقرة"],
-        "صدوق": ["صدوق", "تيزي نبربر", "بني كسيلة"],
-        "تازملت": ["تازملت", "بني مليكش"],
-        "خراطة": ["خراطة", "درا القايد", "أيت سماعيل"],
-        "سيدي عيش": ["سيدي عيش", "تينبدار", "تيفرا"],
-        "القصر": ["القصر", "توشة"],
-        "إفري أوزلاقن": ["إفري أوزلاقن", "إغيل ألي"],
-        "أوكاس": ["أوكاس", "تشيلا"],
-        "بني معوش": ["بني معوش"],
-        "دلس": ["دلس"],
-        "أدكار": ["أدكار", "تاعساست"],
-        "شميني": ["شميني", "سوق أوفلا", "تبودجنان"],
-        "إغيل علي": ["إغيل علي"],
-        "تيشي": ["تيشي", "بني جليل"],
-        "برباشة": ["برباشة", "كنديرة"],
-        "أيت رزين": ["أيت رزين"],
-        "بني جليل": ["بني جليل"]
-      },
-      "07": {
-        "بسكرة": ["بسكرة", "الحوش", "عين الناقة"],
-        "سيدي عقبة": ["سيدي عقبة", "عين زعطوط", "الشعيبة"],
-        "طولقة": ["طولقة", "بوشقرون", "ليوة", "برج بن عزوز"],
-        "زريبة الوادي": ["زريبة الوادي", "المزيرعة", "الحاجب"],
-        "أولاد جلال": ["أولاد جلال", "سيدي خالد", "الدوسن", "الشعيبة"],
-        "مشونش": ["مشونش", "فوغالة"],
-        "الوطاية": ["الوطاية", "القنطرة"],
-        "أورلال": ["أورلال", "أوماش"],
-        "جمورة": ["جمورة", "الفياض"],
-        "القنطرة": ["القنطرة", "رأس الميعاد"],
-        "فوغالة": ["فوغالة"],
-        "سيدي خالد": ["سيدي خالد"]
-      },
-      "08": {
-        "بشار": ["بشار", "لحمر", "مoughel"],
-        "العبادلة": ["العبادلة", "مشروع هواري بومدين"],
-        "بني ونيف": ["بني ونيف"],
-        "تاغيت": ["تاغيت"],
-        "إقلي": ["إقلي", "كرزاز"],
-        "القنادسة": ["القنادسة"],
-        "بني عباس": ["بني عباس", "تامترت"],
-        "كرزاز": ["كرزاز", "تيمودي"],
-        "أولاد خضير": ["أولاد خضير"],
-        "تبلبالة": ["تبلبالة"],
-        "موغل": ["موغل"]
-      },
-      "09": {
-        "البليدة": ["البليدة", "واد العلايق", "بني مراد"],
-        "بوفاريك": ["بوفاريك", "الشبلي", "الصومعة"],
-        "مفتاح": ["مفتاح", "الأربعاء"],
-        "العفرون": ["العفرون", "وادي جر"],
-        "الأربعاء": ["الأربعاء", "بوقرة"],
-        "وادي العلايق": ["وادي العلايق"],
-        "موزاية": ["موزاية", "الشريعة", "عين الرمانة"],
-        "بوعرفة": ["بوعرفة", "بني تامو"],
-        "بوينان": ["بوينان"],
-        "الحروش": ["الحروش"]
-      },
-      "10": {
-        "البويرة": ["البويرة", "العجيبة", "أيت لعزيز"],
-        "الأخضرية": ["الأخضرية", "قاديرية", "معالة", "بوكرام"],
-        "سور الغزلان": ["سور الغزلان", "الحاكمية", "معمرين", "ديرة"],
-        "مشدالة": ["مشدالة", "صحاريج", "أهل القصر"],
-        "برج أوخريص": ["برج أوخريص", "تاغزوت", "الهاشمية"],
-        "عين بسام": ["عين بسام", "بئر غبالو", "رايس"],
-        "بئر غبالو": ["بئر غبالو"],
-        "الهاشمية": ["الهاشمية"],
-        "قصر البخاري": ["قصر البخاري"],
-        "بشلول": ["بشلول", "أغبالو"],
-        "سوق الخميس": ["سوق الخميس"],
-        "بني منصور": ["بني منصور"]
-      },
-      "11": {
-        "تمنراست": ["تمنراست", "أبلسة"],
-        "تازروك": ["تازروك"],
-        "عين صالح": ["عين صالح", "فقارة الزوى"],
-        "سيلت": ["سيلت"],
-        "تين زواتين": ["تين زواتين"],
-        "عين قزام": ["عين قزام"],
-        "إدلس": ["إدلس"]
-      },
-      "12": {
-        "تبسة": ["تبسة", "الحمامات", "بكارية"],
-        "العقلة": ["العقلة", "بئر العاتر", "الصفصاف الأوسر"],
-        "بئر العاتر": ["بئر العاتر", "الونزة", "فركان"],
-        "الشريعة": ["الشريعة", "ثليجان"],
-        "الونزة": ["الونزة", "مرسط", "العوينات"],
-        "أم علي": ["أم علي", "صفصاف الوسرى"],
-        "مرسط": ["مرسط"],
-        "العوينات": ["العوينات"],
-        "نقرين": ["نقرين", "فركان"],
-        "الماء الأبيض": ["الماء الأبيض"],
-        "المريج": ["المريج"],
-        "الحويجبات": ["الحويجبات"]
-      },
-      "13": {
-        "تلمسان": ["تلمسان", "المنصورة", "شتوان"],
-        "مغنية": ["مغنية", "بني بوسعيد", "سيدي مجاهد"],
-        "الغزوات": ["الغزوات", "دار يغمراسن", "السواحلية"],
-        "ندرومة": ["ندرومة", "جبالة", "عين فتاح"],
-        "سبدو": ["سبدو", "العريشة", "سيدي الجيلالي"],
-        "الرمشي": ["الرمشي", "بني وارص", "سبعة شيوخ"],
-        "الحناية": ["الحناية", "عين تالوت", "بني سنوس"],
-        "باب العسة": ["باب العسة", "سوق الثلاثاء"],
-        "بني سنوس": ["بني سنوس", "العزايل"],
-        "أولاد ميمون": ["أولاد ميمون", "بني سمير"],
-        "مرسى بن مهيدي": ["مرسى بن مهيدي", "مسيردة الفواقة"],
-        "صبرة": ["صبرة", "بوحلو"],
-        "هنين": ["هنين"],
-        "سيدي djillali": ["سيدي جيلالي"],
-        "عين تالوت": ["عين تالوت"],
-        "الحاجب": ["الحاجب"],
-        "بني بوسعيد": ["بني بوسعيد"],
-        "فلاوسن": ["فلاوسن"],
-        "تيرني بني هديل": ["تيرني بني هديل"],
-        "عين فزة": ["عين فزة"]
-      },
-      "14": {
-        "تيارت": ["تيارت", "عين دزاريت", "مغيلة"],
-        "السوقر": ["السوقر", "عين الذهب", "مغنية"],
-        "فرندة": ["فرندة", "عين الحديد", "تخمارت"],
-        "مهدية": ["مهدية", "السبت", "الناظورة"],
-        "قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"],
-        "الرحوية": ["الرحوية", "مادنة"],
-        "مدروسة": ["مدروسة", "سيدي بختي"],
-        "مغنية": ["مغنية"],
-        "حمادية": ["حمادية", "رشمي"],
-        "مشرع الصفا": ["مشرع الصفا", "تاقدمت"],
-        "عين كرمس": ["عين كرمس", "جبيلة الرصفة"],
-        "دحموني": ["دحموني"],
-        "وادي ليلي": ["وادي ليلي", "سيدي علي ملال"],
-        "فجيجة": ["فجيجة"]
-      },
-      "15": {
-        "تيزي وزو": ["تيزي وزو", "ذراع الميزان", "تيزي راشد"],
-        "عزازقة": ["عزازقة", "إفرحونن", "تيمزريت"],
-        "ذراع الميزان": ["ذراع الميزان", "تيرمتين", "فريحة"],
-        "تيقزيرت": ["تيقزيرت", "إفليسن", "أيت شافعة"],
-        "بوغني": ["بوغني", "مقلع", "آسي يوسف"],
-        "عين الحمام": ["عين الحمام", "أيت يحيى", "أبي يوسف"],
-        "الأربعاء ناث إيراثن": ["الأربعاء ناث إيراثن", "إيرجن", "أيت أوقنوان"],
-        "واضية": ["واضية", "أغريب", "تيزي نتلاتا"],
-        "بني يني": ["بني يني", "إيفيغاء"],
-        "مقلع": ["مقلع", "سوق الإثنين"],
-        "بني دوالة": ["بني دوالة", "أيت محمود"],
-        "ذراع بن خدة": ["ذراع بن خدة", "تادمايت", "سيدي نعمان"],
-        "ماكودة": ["ماكودة", "بوزغن"],
-        "إفرحونن": ["إفرحونن", "إليلتن"],
-        "تيزي غنيف": ["تيزي غنيف", "مزرانة"],
-        "بوزغن": ["بوزغن", "إعكوران"],
-        "أيت يحيى": ["أيت يحيى"],
-        "واسييف": ["واسييف", "أيت بوادو"],
-        "معاتقة": ["معاتقة", "سوق الحد"],
-        "تيميزار": ["تيميزار"],
-        "إعكوران": ["إعكوران"]
-      },
-      "16": {
-        "سيدي امحمد": ["سيدي امحمد", "الجزائر الوسطى", "المدنية", "المرادية"],
-        "باب الوادي": ["باب الوادي", "قصبة", "بولوغين", "وادي قريش", "الحمامات"],
-        "حسين داي": ["حسين داي", "القبة", "المقرية", "بن عمر"],
-        "بئر مراد رايس": ["بئر مراد رايس", "حيدرة", "جسر قسنطينة", "الأبيار", "بئر خادم"],
-        "بوزريعة": ["بوزريعة", "بن عكنون", "بني مسوس", "الأبيار"],
-        "الحراش": ["الحراش", "باش جراح", "بوروبة", "وادي السمار"],
-        "الدار البيضاء": ["الدار البيضاء", "باب الزوار", "برج الكيفان", "برج البحري", "المرسى", "عين طاية", "المحمدية"],
-        "الرويبة": ["الرويبة", "الرغاية", "هراوة"],
-        "بئر توتة": ["بئر توتة", "تسالة المرجة", "أولاد شبل", "سيدي موسى", "الحطاطبة"],
-        "زرالدة": ["زرالدة", "الرحمانية", "معالمة", "السطاوالي", "سويدانية"],
-        "درارية": ["درارية", "العاشور", "بابا حسن", "خرايسية", "الدويرة"],
-        "براقي": ["براقي", "الكاليتوس", "سيدي موسى"],
-        "الشراقة": ["الشراقة", "عين البنيان", "دالي إبراهيم", "الحمامات"]
-      },
-      "17": {
-        "الجلفة": ["الجلفة", "عين معبد"],
-        "عين الإبل": ["عين الإبل", "تاعظميت", "زعفرانة", "القديد", "أولاد الشيخ"],
-        "حد الصحاري": ["حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس"],
-        "حاسي بحبح": ["حاسي بحبح", "حاسي العش", "زكار", "مليليحة"],
-        "الشارف": ["الشارف", "بني يعقوب", "الخميس"],
-        "دار الشيوخ": ["دار الشيوخ", "مليليحة", "الذريعة"],
-        "سيدي لعجال": ["سيدي لعجال"],
-        "فيض البطمة": ["فيض البطمة", "أم العظام", "عمورة"],
-        "مسعد": ["مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة"],
-        "الإدريسية": ["الإدريسية", "عين الشهداء", "أم الشمل"],
-        "البيرين": ["البيرين", "بنهار", "سيدي بايزيد"],
-        "سي محجوب": ["سي محجوب", "حاسي فدول", "العمارية", "المجبارة"],
-        "العمارية": ["العمارية", "قرنيني", "تعظميت"]
-      },
-      "18": {
-        "جيجل": ["جيجل", "العوانة", "زيامة منصورية"],
-        "الطاهير": ["الطاهير", "الشقفة", "الأمير عبد القادر", "أولاد رابح"],
-        "الميلية": ["الميلية", "أولاد يحيى خدروش", "سيدي معروف", "بني ياجيس"],
-        "الشقفة": ["الشقفة"],
-        "زيامة منصورية": ["زيامة منصورية", "إراقن"],
-        "العوانة": ["العوانة", "سلمى"],
-        "السطارة": ["السطارة", "غبالة"],
-        "سيدي معروف": ["سيدي معروف"],
-        "برج الطهر": ["برج الطهر", "بوسيف أولاد عسكر"],
-        "جيملا": ["جيملا", "بوراوي بلهادف"],
-        "قوس": ["قوس"]
-      },
-      "19": {
-        "سطيف": ["سطيف", "أولاد صابر", "عين عباسة"],
-        "العلمة": ["العلمة", "بازر سكرة", "قجال", "بئر العرش"],
-        "عين ولمان": ["عين ولمان", "قصر الأبطال", "أولاد سي أحمد", "آيت نوال مزادة"],
-        "بوقاعة": ["بوقاعة", "عين الروى", "تالة إيفاسن", "بني ورتيلان"],
-        "بني عزيز": ["بني عزيز", "ما옥لان", "عين السبت"],
-        "صالح باي": ["صالح باي", "بني فودة", "تيزي نبشار"],
-        "عين أرنات": ["عين أرنات", "مزلوق", "الولجة"],
-        "حمام قرقور": ["حمام قرقور", "الدهامشة"],
-        "عموشة": ["عموشة", "تيزي"],
-        "بابور": ["بابور", "سرج الغول"],
-        "بئر العرش": ["بئر العرش", "تالة"],
-        "قجال": ["قجال"],
-        "حمام السخنة": ["حمام السخنة", "تالة"],
-        "عين الكبيرة": ["عين الكبيرة", "أولاد عدوان"],
-        "ما옥لان": ["ماوكلان"],
-        "جميلة": ["جميلة", "بني حسين"],
-        "بني ورتيلان": ["بني ورتيلان"],
-        "تالة إيفاسن": ["تالة إيفاسن"],
-        "عين آزال": ["عين آزال", "عين الحجر"],
-        "ال Eulma": ["العلمة"]
-      },
-      "20": {
-        "سعيدة": ["سعيدة", "عين السلطان", "عوينات"],
-        "عين الحجر": ["عين الحجر", "سيدي أحمد", "أولاد خالد"],
-        "يوب": ["يوب", "تيرسين"],
-        "الحساسنة": ["الحساسنة", "سيدي بوبكر"],
-        "سيدي بوبكر": ["سيدي بوبكر"],
-        "أولاد إبراهيم": ["أولاد إبراهيم", "معمورة"]
-      },
-      "21": {
-        "سكيكدة": ["سكيكدة", "فلفلة", "الحروش"],
-        "عزابة": ["عزابة", "جندل سعدي محمد", "الحدائق", "بين الويدان"],
-        "القل": ["القل", "الشرايع", "بني زيد", "المرسى"],
-        "تمالوس": ["تمالوس", "عين قشرة", "أم الطوب"],
-        "الحروش": ["الحروش", "صالح بوالشعور", "زردة"],
-        "رمضان جمال": ["رمضان جمال", "بوشطاطة", "عين بوزيان"],
-        "سيدي مزغيش": ["سيدي مزغيش", "السبت"],
-        "أولاد عطية": ["أولاد عطية", "وادي الزهور"],
-        "بني بشير": ["بني بشير"],
-        "أم الطوب": ["أم الطوب"],
-        "عين كشرة": ["عين كشرة"],
-        "بوشطاطة": ["بوشطاطة"],
-        "الحدائق": ["الحدائق"]
-      },
-      "22": {
-        "سيدي بلعباس": ["سيدي بلعباس", "سيدي لحسن", "سيدي إبراهيم"],
-        "تلاغ": ["تلاغ", "رأس الماء", "ضاية"],
-        "بن باديس": ["بن باديس", "حاسي زهانة", "باديس"],
-        "سفيزف": ["سفيزف", "بوحنيفية", "مسيد"],
-        "عين البرد": ["عين البرد", "مولاي سليسن", "تلموني"],
-        "مولاي سليسن": ["مولاي سليسن", "عين تندمين"],
-        "مرحوم": ["مرحوم", "شطوان"],
-        "تنيرة": ["تنيرة", "وادي السبع"],
-        "رأس الماء": ["رأس الماء", "رأس الماء"],
-        "مصطفى بن إبراهيم": ["مصطفى بن إبراهيم", "تيلagh"],
-        "سيدي علي بوسيدي": ["سيدي علي بوسيدي", "شيطوان"],
-        "تسالة": ["تسالة", "عين قادة"],
-        "حاسي دحو": ["حاسي دحو"],
-        "مرین": ["مرين"],
-        "وادي تاوريرة": ["وادي تاوريرة"]
-      },
-      "23": {
-        "عنابة": ["عنابة", "البوني", "سيدي عمار"],
-        "الحجار": ["الحجار", "سيدي عمار"],
-        "برحال": ["برحال", "وادي العنب", "التريعات"],
-        "شطايبي": ["شطايبي"],
-        "عين الباردة": ["عين الباردة", "العلمة", "الشرفة"],
-        "سرايدي": ["سرايدي"]
-      },
-      "24": {
-        "قالمة": ["قالمة", "بن جراح", "هليوبوليس"],
-        "وادي الزناتي": ["وادي الزناتي", "عين رقادة", "تاملوكة"],
-        "بوشقوف": ["بوشقوف", "لخزارة", "الدهوارة"],
-        "حمام دباغ": ["حمام دباغ", "روكني"],
-        "قلعة بوصبع": ["قلعة بوصبع", "جبالة الخميس"],
-        "هيليوبوليس": ["هيليوبوليس", "بومهرة أحمد"],
-        "عين مخلوف": ["عين مخلوف", "عين العربي"],
-        "تاملوكة": ["تاملوكة", "عين بن بيضاء"],
-        "لخزارة": ["لخزارة"],
-        "حمام النبايل": ["حمام النبايل", "وادي الشحم"]
-      },
-      "25": {
-        "قسنطينة": ["قسنطينة", "الخروب", "حامة بوزيان"],
-        "الخروب": ["الخروب", "أولاد رحمون", "عين السمارة"],
-        "حامة بوزيان": ["حامة بوزيان", "ديدوش مراد"],
-        "زيغود يوسف": ["زيغود يوسف", "بني حميدان"],
-        "عين عبيد": ["عين عبيد", "ابن باديس"],
-        "إبن زياد": ["إبن زياد", "مسعود بوجريو"]
-      },
-      "26": {
-        "المدية": ["المدية", "ذراع السمار", "تمزقيدة"],
-        "قصر البخاري": ["قصر البخاري", "سغوان", "مفاتحة"],
-        "البرواقية": ["البرواقية", "العزيزية", "العمارية"],
-        "بني سليمان": ["بني سليمان", "سيدي الربيع", "بوشراحيل"],
-        "عزيز": ["عزيز", "أولاد عنتر", "بوغزول"],
-        "شلالة العذاورة": ["شلالة العذاورة", "تافراوت", "بني حواء"],
-        "العمارية": ["العمارية", "ميهوب"],
-        "عين بوسيف": ["عين بوسيف", "الكاف الأخضر", "أولاد هلال"],
-        "سي المحجوب": ["سي المحجوب", "وادي حربيل"],
-        "وزرة": ["وزرة", "بني حواء"],
-        "سيدي نامane": ["سيدي نعمان", "بوغار"],
-        "عین قصير": ["عين قصير"],
-        "تلاغمة": ["تلاغمة"],
-        "سوق الثلاثاء": ["سوق الثلاثاء"],
-        "بوقرة": ["بوقرة"],
-        "بني حواء": ["بني حواء"],
-        "أولاد هلال": ["أولاد هلال"],
-        "تابلات": ["تابلات", "العيساوية"],
-        "دراق": ["دراق"]
-      },
-      "27": {
-        "مستغانم": ["مستغانم", "مزغران", "ستيدية"],
-        "عين تادلس": ["عين تادلس", "واد الخير", "صور"],
-        "سيدي علي": ["سيدي علي", "تازقايت", "أولاد مع الله"],
-        "بوقيراط": ["بوقيراط", "صفصاف", "ماسرة"],
-        "حاسي ماماش": ["حاسي ماماش", "خير الدين"],
-        "عشعاشة": ["عشعاشة", "نكمارية", "خضرة"],
-        "خير الدين": ["خير الدين"],
-        "سيدي لخضر": ["سيدي لخضر", "أولاد بوغالم"],
-        "ماسرة": ["ماسرة"],
-        "أبوفود": ["أبوفود"]
-      },
-      "28": {
-        "المسيلة": ["المسيلة", "المعاضيد", "أولاد منصور"],
-        "بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم"],
-        "سيدي عيسى": ["سيدي عيسى", "بوطي السايح", "بن سرور"],
-        "مقرة": ["مقرة", "برهوم", "عين الخضراء"],
-        "حمام الضلعة": ["حمام الضلعة", "أولاد دراج", "تارmount"],
-        "أولاد دراج": ["أولاد دراج", "أولاد عدي لقبالة"],
-        "عين الملح": ["عين الملح", "سيدي عامر"],
-        "شلال": ["شلال", "سليم"],
-        "خبانة": ["خبانة"],
-        "جبل مساعد": ["جبل مساعد", "سليم"],
-        "مجدل": ["مجدل"],
-        "أولاد سيدي إبراهيم": ["أولاد سيدي إبراهيم"],
-        "بن سرور": ["بن سرور"],
-        "أولاد مادى": ["أولاد ماضي"],
-        "بئر الفضة": ["بئر الفضة"]
-      },
-      "29": {
-        "معسكر": ["معسكر", "البرج", "الكرط"],
-        "سيق": ["سيق", "عقاز", "الزهانة"],
-        "محمدية": ["محمدية", "فرقة", "سيدي عبد المؤمن"],
-        "تيغنيف": ["تيغنيف", "سيدي قادة", "ماقضة"],
-        "غريس": ["غريس", "فروحة", "ماوسة"],
-        "وادي الأبطال": ["وادي الأبطال", "عوف"],
-        "بوحنيفية": ["بوحنيفية", "الحشم"],
-        "الهاشمية": ["الهاشمية", "المامونية"],
-        "عين فارس": ["عين فارس", "القطار"],
-        "تيزي": ["تيزي", "وادي التاغية"],
-        "عقباز": ["عقباز"],
-        "حسين": ["حسين"],
-        "زهانة": ["زهانة"],
-        "الكرط": ["الكرط"],
-        "سيدي عبد الجبار": ["سيدي عبد الجبار"],
-        "فروحة": ["فروحة"]
-      },
-      "30": {
-        "ورقلة": ["ورقلة", "الرويسات", "عين البيضاء"],
-        "حاسي مسعود": ["حاسي مسعود"],
-        "تقرت": ["تقرت", "نزلة", "تماسين", "الطيبات", "المقارين"],
-        "تماسين": ["تماسين", "بلدة عمر"],
-        "البرمة": ["البرمة"],
-        "سيدي خويلد": ["سيدي خويلد"],
-        "أنقوسة": ["أنقوسة"],
-        "السبسب": ["السبسب"],
-        "الحجيرة": ["الحجيرة", "العالية"],
-        "المقارين": ["المقارين"]
-      },
-      "31": {
-        "وهران": ["وهران", "بئر الجير", "السانيا"],
-        "أرزيو": ["أرزيو", "بطيوة", "عين البية"],
-        "عين الترك": ["عين الترك", "المرسى الكبير", "بوسفر", "العنصر"],
-        "وادي تليلات": ["وادي تليلات", "طفراوي", "سيدي بن يبقى"],
-        "قديل": ["قديل", "حاسي بن عقبة"],
-        "بوتليليس": ["بوتليليس", "عين الكرمة", "مسرغين"],
-        "السانيا": ["السانيا"],
-        "حاسي بونيف": ["حاسي بونيف"],
-        "بئر الجير": ["بئر الجير"]
-      },
-      "32": {
-        "البيض": ["البيض", "ستيتن", "الكراكدة"],
-        "بريزينة": ["بريزينة", "غسول"],
-        "بوسمغون": ["بوسمغون"],
-        "الرقاصة": ["الرقاصة"],
-        "الأبيض سيدي الشيخ": ["الأبيض سيدي الشيخ", "أربوات", "عسلة"],
-        "بوقطب": ["بوقطب", "الشقيق"],
-        "الشلالة": ["الشلالة"],
-        "كريزة": ["كريزة"]
-      },
-      "33": {
-        "إليزي": ["إليزي", "إن أمناس"],
-        "إن أمناس": ["إن أمناس", "برج عمر إدريس"],
-        "جانت": ["جانت", "برج الحواس"]
-      },
-      "34": {
-        "برج بوعريريج": ["برج بوعريريج", "العناصر", "حسناوة"],
-        "رأس الوادي": ["رأس الوادي", "أولاد دحمان", "عين تاغروت"],
-        "المنصورة": ["المنصورة", "الماين", "بليمور"],
-        "مجانة": ["مجانة", "تاسامارت", "خليل"],
-        "بئر قاصد علي": ["بئر قاصد علي", "جعافرة"],
-        "عين تاغروت": ["عين تاغروت", "تيكستير"],
-        "برج الغدير": ["برج الغدير", "سيدي امبارك"],
-        "الحمادية": ["الحمادية", "ال COLLINE"],
-        "جعافرة": ["جعافرة", "تفرق"],
-        "أولاد براهم": ["أولاد براهم"]
-      },
-      "35": {
-        "بومرداس": ["بومرداس", "كوريفة", "تجلين"],
-        "برج منايل": ["برج منايل", "الزموري", "سي مصطفى"],
-        "الثنية": ["الثنية", "بني عمران", "سوق الحد"],
-        "دلس": ["دلس", "أعفير"],
-        "يسر": ["يسر", "سي مصطفى"],
-        "بغلية": ["بغلية", "تاورقة", "سيدي داود"],
-        "الخميس الخشنة": ["الخميس الخشنة", "أولاد موسى", "الحمادي"],
-        "بودواو": ["بودواو", "بودواو البحري"],
-        "ناصرية": ["ناصرية", "لقاطة"]
-      },
-      "36": {
-        "الطارف": ["الطارف", "عين الكرم", "بوحجار"],
-        "القالة": ["القالة", "العيون", "الرمل السوق"],
-        "بن مهيدي": ["بن مهيدي", "الشافية", "بوثلجة"],
-        "بوحجار": ["بوحجار", "حمام بني صالح"],
-        "الذرعان": ["الذرعان", "شبيطة مختار", "وادي الزيتون"],
-        "BESBES": ["البسباس", "زريزر"],
-        "الزيتونة": ["الزيتونة"]
-      },
-      "37": {
-        "تندوف": ["تندوف", "أم العسل"]
-      },
-      "38": {
-        "تيسمسيلت": ["تيسمسيلت", "لاردjem", "سيدي عابد"],
-        "ثنية الحد": ["ثنية الحد", "سيدي بوتشنت"],
-        "برج بونعامة": ["برج بونعامة", "بني شعيب"],
-        "لاردjem": ["لاردjem", "معاصم"],
-        "خميستي": ["خميستي", "العيون"],
-        "عماري": ["عماري", "سيدي سليمان"],
-        "أولاد بسام": ["أولاد بسام"],
-        "الأزهرية": ["الأزهرية"]
-      },
-      "39": {
-        "الوادي": ["الوادي", "كوينين", "البياضة"],
-        "المغير": ["المغير", "سيدي خليل", "أم الطيور", "سطيل"],
-        "الرباح": ["الرباح", "النخلة", "الدبداب"],
-        "جامعة": ["جامعة", "تندلة", "المقرن"],
-        "الطالب العربي": ["الطالب العربي", "الورماس"],
-        "حاسي خليفة": ["حاسي خليفة", "الطريفاوي"],
-        "دبيلة": ["دبيلة", "حساني عبد الكريم"],
-        "أم الطيور": ["أم الطيور", "سيدي عمران"],
-        "المقرن": ["المقرن", "سيدي عون"],
-        "البياضة": ["البياضة"],
-        "الرقيبة": ["الرقيبة"],
-        "الوغلة": ["الوغلة"]
-      },
-      "40": {
-        "خنشلة": ["خنشلة", "بغاي", "الرميلة"],
-        "قايس": ["قايس", "ششار", "متوسة"],
-        "ششار": ["ششار", "جلال"],
-        "أولاد رشاش": ["أولاد رشاش", "المحمل"],
-        "بابار": ["بابار", "إليغ"],
-        "الحامة": ["الحامة", "أنسيغة"],
-        "بوحمامة": ["بوحمامة", "تامزة"],
-        "عين الطويلة": ["عين الطويلة"]
-      },
-      "41": {
-        "سوق أهراس": ["سوق أهراس", "الزوابي", "الحدادة"],
-        "سدراتة": ["سدراتة", "الرايس", "الخضارة"],
-        "تالة": ["تالة", "أولاد إدريس"],
-        "أم العظائم": ["أم العظائم", "تيفاش"],
-        "مداوروش": ["مداوروش", "الحننة"],
-        "تاورة": ["تاورة", "سيدي fredj"],
-        "الحدادة": ["الحدادة"],
-        "أولاد moumen": ["أولاد مومن"],
-        "مشرع هواري بومدين": ["مشرع هواري بومدين"],
-        "المراهنة": ["المراهنة"]
-      },
-      "42": {
-        "تيبازة": ["تيبازة", "الناظور"],
-        "شرشال": ["شرشال", "سيدي غيلاس", "قوراية"],
-        "القليعة": ["القليعة", "فوكة", "الدويرة"],
-        "حجوط": ["حجوط", "مراد", "بورقيقة"],
-        "فوكة": ["فوكة", "بواسماعيل"],
-        "سيدي أعمر": ["سيدي أعمر", "مسلمون"],
-        "قوراية": ["قوراية", "داموس"],
-        "بواسماعيل": ["بواسماعيل"],
-        "الداموس": ["الداموس"],
-        "أغبال": ["أغبال"]
-      },
-      "43": {
-        "ميلة": ["ميلة", "الرواشد", "سيدي خليفة"],
-        "شلغوم العيد": ["شلغوم العيد", "عين الملوك", "التلاغمة"],
-        "فرجيوة": ["فرجيوة", "يحيى بن قشة", "أولاد خلف"],
-        "تلاغمة": ["تلاغمة", "وادي سقان", "المشيرة"],
-        "وادي العثمانية": ["وادي العثمانية", "أحمد راشدي"],
-        "بوحاتم": ["بوحاتم", "الذراع"],
-        "ترعي باينان": ["ترعي باينان", "عميرة أراس"],
-        "العياضي برباس": ["العياضي برباس"],
-        "تاجنانت": ["تاجنانت", "بن يحيى عبد الرحمان"],
-        "سيدي مروان": ["سيدي مروان", "وادي النجاء"],
-        "عين البيضاء أحريش": ["عين البيضاء أحريش"],
-        "قرارم قوقة": ["قرارم قوقة", "حمالة"],
-        "زغاية": ["زغاية"]
-      },
-      "44": {
-        "عين الدفلى": ["عين الدفلى", "تاشتة زغودة", "العبادية"],
-        "مليانة": ["مليانة", "عين التركي", "خميس مليانة"],
-        "خميس مليانة": ["خميس مليانة", "سيدي الأخضر", "بومدفع"],
-        "العطاف": ["العطاف", "بئر ولد خليفة", "تاغزوت"],
-        "العبادية": ["العبادية", "عين بويحيى", "جندل"],
-        "جندل": ["جندل", "أولاد بن عبد القادر"],
-        "حمام ريغة": ["حمام ريغة", "حسنية"],
-        "البطحية": ["البطحية", "عريب"],
-        "بومدفع": ["بومدفع", "عريب"],
-        "برج الأمير خالد": ["برج الأمير خالد", "مخاطرية"],
-        "روينة": ["روينة", "زدين"],
-        "العامرة": ["العامرة"],
-        "سيدي لخضر": ["سيدي لخضر"],
-        "تاشتة زغودة": ["تاشتة زغودة"]
-      },
-      "45": {
-        "النعامة": ["النعامة", "تيوت"],
-        "مشرية": ["مشرية", "عين الصفراء", "عسلة"],
-        "عين الصفراء": ["عين الصفراء", "تيوت"],
-        "مكمن بن عمار": ["مكمن بن عمار", "قصابي"],
-        "عسلة": ["عسلة"],
-        "تيوت": ["تيوت"],
-        "سفيسيفة": ["سفيسيفة"]
-      },
-      "46": {
-        "عين تموشنت": ["عين تموشنت", "سيدي بن عدة", "أغلال"],
-        "بني صاف": ["بني صاف", "سيدي صافي", "المساعيد"],
-        "حمام بوحجر": ["حمام بوحجر", "تامزورة", "شنتوف"],
-        "المالح": ["المالح", "تارقة", "العامرية"],
-        "العامرية": ["العامرية", "حاسي الغلة"],
-        "وادي الصباح": ["وادي الصباح", "أولاد الكيحل"],
-        "المساعيد": ["المساعيد"],
-        "تارقة": ["تارقة"]
-      },
-      "47": {
-        "غرداية": ["غرداية", "ضاية بن ضحوة"],
-        "متليلي": ["متليلي", "المنصورة"],
-        "المنيعة": ["المنيعة", "حاسي القارة", "حاسي الفحل"],
-        "بريان": ["بريان", "سبسب"],
-        "العطف": ["العطف", "بونورة"],
-        "القرارة": ["القرارة", "زلفانة"],
-        "زلفانة": ["زلفانة"],
-        "ضاية بن ضحوة": ["ضاية بن ضحوة"],
-        "بنورة": ["بونورة"]
-      },
-      "48": {
-        "غليزان": ["غليزان", "بلعسل بوزقزة", "وادي الجمعة"],
-        "وادي رهيو": ["وادي رهيو", "عمي موسى", "المرجة"],
-        "مازونة": ["مازونة", "سيدي خطاب", "مري"],
-        "الحمادنة": ["الحمادنة", "وادي السلام"],
-        "منداس": ["منداس", "سيدي لزرق"],
-        "زمورة": ["زمورة", "دار بن عبد الله"],
-        "عمي موسى": ["عمي موسى", "جديوية"],
-        "يليل": ["يليل", "عين الرحمة"],
-        "جديوية": ["جديوية", "الحمري"],
-        "سيدي امحمد بن علي": ["سيدي امحمد بن علي", "بني درقن"],
-        "العلمة": ["العلمة", "القلعة"],
-        "الرمكة": ["الرمكة"],
-        "سيدي لزرق": ["سيدي لزرق"]
-      },
-      "49": {
-        "تيميمون": ["تيميمون", "أولاد سعيد"],
-        "أوقروت": ["أوقروت", "دلدول", "متارفة"],
-        "تينركوك": ["تينركوك", "قصر قدور"],
-        "شروين": ["شروين", "طالمين"]
-      },
-      "50": {
-        "برج باجي مختار": ["برج باجي مختار", "تيمياوين"]
-      },
-      "51": {
-        "أولاد جلال": ["أولاد جلال", "سيدي خالد", "الدوسن", "الشعيبة"],
-        "سيدي خالد": ["سيدي خالد", "رأس الميعاد", "البسباس"]
-      },
-      "52": {
-        "بني عباس": ["بني عباس", "تامترت", "بني يخلف"],
-        "إقلي": ["إقلي", "كرزاز", "تيمودي"]
-      },
-      "53": {
-        "إن صالح": ["إن صالح", "فقارة الزوى", "إن غار"]
-      },
-      "54": {
-        "إن قزام": ["إن قزام", "تين زواتين"]
-      },
-      "55": {
-        "تقرت": ["تقرت", "نزلة", "تماسين", "الطيبات", "المقارين"],
-        "تماسين": ["تماسين", "بلدة عمر"],
-        "الحديرة": ["الحجيرة", "العالية"],
-        "المقارين": ["المقارين", "سيدي سليمان"]
-      },
-      "56": {
-        "جانت": ["جانت", "برج الحواس"]
-      },
-      "57": {
-        "المغير": ["المغير", "سيدي خليل", "أم الطيور", "سطيل"],
-        "جامعة": ["جامعة", "تندلة", "المقرن"]
-      },
-      "58": {
-        "المنيعة": ["المنيعة", "حاسي القارة", "حاسي الفحل"]
-      }
+      "01": { "أدرار": ["أدرار", "تيمياوين"], "أولف": ["أولف", "تسابيت", "تيمقطن"], "رقان": ["رقان", "سالي"], "أوقروت": ["أوقروت", "دلدول", "متارفة"], "تيمي": ["تيمي"], "زاوية كنتة": ["زاوية كنتة", "إنظغ"] },
+      "02": { "الشلف": ["الشلف", "أم الدروع", "سنجاس"], "تنس": ["تنس", "سيدي عكاشة", "بني حواء"], "الكريمية": ["الكريمية", "بني بوعتاب", "هرنفة"], "تاجنة": ["تاجنة", "الرحمة", "بني راشد"], "أبو الحسن": ["أبو الحسن", "تلعصة", "بنايرية"], "الزبوجة": ["الزبوجة", "بني زغيب", "وادي الفضة"], "بوقادير": ["بوقادير", "وادي سلي", "صبحة"], "عين مران": ["عين مران", "الحجاج"], "أولاد فارس": ["أولاد فارس", "بني راشد", "الأبيض مجاجة"], "وادي الفضة": ["وادي الفضة", "الشطية"] },
+      "03": { "الأغواط": ["الأغواط"], "أفلو": ["أفلو", "سبقاق", "وادي مزي"], "قصر الحيران": ["قصر الحيران", "بن ناصر بن شهرة"], "سيدي مخلوف": ["سيدي مخلوف", "تاويالة"], "حاسي الرمل": ["حاسي الرمل", "حاسي الدلاعة"], "عين ماضي": ["عين ماضي", "تاجموت", "الخنق"], "قلتة سيدي سعد": ["قلتة سيدي سعد", "العسافية"], "بريدة": ["بريدة", "الحويطة"], "الغيشة": ["الغيشة"] },
+      "04": { "أم البواقي": ["أم البواقي", "عين ببوش"], "عين البيضاء": ["عين البيضاء", "فكرينة", "الزرق", "بير الشهداء"], "عين مليلة": ["عين مليلة", "أولاد حملة", "أولاد قاسم"], "مسكيانة": ["مسكيانة", "بحير الشرقي", "الرحية"], "سوق نعمان": ["سوق نعمان", "أولاد زواي"], "قصر الصباحي": ["قصر الصباحي", "بوحاتم"], "الضلعة": ["الضلعة", "جحلي"], "سيقوس": ["سيقوس", "البلالة"], "عين كرشة": ["عين كرشة", "الهميلية", "أولاد نعار"] },
+      "05": { "باتنة": ["باتنة", "فسديس", "وادي الشعبة"], "أريس": ["أريس", "تيغانمين"], "بريكة": ["بريكة", "بيطام", "الجزار", "أولاد عمار", "سقانة"], "مروانة": ["مروانة", "حيدوسة", "قصر بلزمة"], "نقاوس": ["نقاوس", "بومقر"], "رأس العيون": ["رأس العيون", "الرحبات", "أولاد سلام"], "تازولت": ["تازولت", "عين التوتة"], "ثنية العابد": ["ثنية العابد", "إشمول"], "المعذر": ["المعذر", "جرمة"], "سريانة": ["سريانة", "لاز"], "عين جاسر": ["عين جاسر"], "منعة": ["منعة", "تيغرغار"], "أولاد سي سليمان": ["أولاد سي سليمان", "تالخمت"], "تيمقاد": ["تيمقاد", "أولاد فاضل"], "المدوكال": ["المدوكال"], "الشمرة": ["الشمرة"], "بوزينة": ["بوزينة", "لارباع"], "تكوت": ["تكوت", "غسيرة"] },
+      "06": { "بجاية": ["بجاية", "تالة حمزة"], "أميزور": ["أميزور", "بني معوش", "سماش", "أيت إسماعيل"], "أقبو": ["أقبو", "إغيل علي", "أيت رزق", "تامقرة"], "صدوق": ["صدوق", "تيزي نبربر", "بني كسيلة"], "تازملت": ["تازملت", "بني مليكش"], "خراطة": ["خراطة", "درا القايد", "أيت سماعيل"], "سيدي عيش": ["سيدي عيش", "تينبدار", "تيفرا"], "القصر": ["القصر", "توشة"], "إفري أوزلاقن": ["إفري أوزلاقن"], "أوكاس": ["أوكاس", "تشيلا"], "دلس": ["دلس"], "أدكار": ["أدكار", "تاعساست"], "شميني": ["شميني", "سوق أوفلا", "تبودجنان"], "تيشي": ["تيشي", "بني جليل"], "برباشة": ["برباشة", "كنديرة"], "أيت رزين": ["أيت رزين"] },
+      "07": { "بسكرة": ["بسكرة", "الحوش", "عين الناقة"], "سيدي عقبة": ["سيدي عقبة", "عين زعطوط", "الشعيبة"], "طولقة": ["طولقة", "بوشقرون", "ليوة", "برج بن عزوز"], "زريبة الوادي": ["زريبة الوادي", "المزيرعة", "الحاجب"], "مشونش": ["مشونش", "فوغالة"], "الوطاية": ["الوطاية", "القنطرة"], "أورلال": ["أورلال", "أوماش"], "جمورة": ["جمورة", "الفياض"], "القنطرة": ["القنطرة", "رأس الميعاد"], "سيدي خالد": ["سيدي خالد"] },
+      "08": { "بشار": ["بشار", "لحمر", "موغل"], "العبادلة": ["العبادلة", "مشروع هواري بومدين"], "بني ونيف": ["بني ونيف"], "تاغيت": ["تاغيت"], "إقلي": ["إقلي", "كرزاز"], "القنادسة": ["القنادسة"], "بني عباس": ["بني عباس", "تامترت"], "كرزاز": ["كرزاز", "تيمودي"], "أولاد خضير": ["أولاد خضير"], "تبلبالة": ["تبلبالة"] },
+      "09": { "البليدة": ["البليدة", "واد العلايق", "بني مراد"], "بوفاريك": ["بوفاريك", "الشبلي", "الصومعة"], "مفتاح": ["مفتاح", "الأربعاء"], "العفرون": ["العفرون", "وادي جر"], "الأربعاء": ["الأربعاء", "بوقرة"], "موزاية": ["موزاية", "الشريعة", "عين الرمانة"], "بوعرفة": ["بوعرفة", "بني تامو"], "بوينان": ["بوينان"], "الحروش": ["الحروش"] },
+      "10": { "البويرة": ["البويرة", "العجيبة", "أيت لعزيز"], "الأخضرية": ["الأخضرية", "قاديرية", "معالة", "بوكرام"], "سور الغزلان": ["سور الغزلان", "الحاكمية", "معمرين", "ديرة"], "مشدالة": ["مشدالة", "صحاريج", "أهل القصر"], "برج أوخريص": ["برج أوخريص", "تاغزوت", "الهاشمية"], "عين بسام": ["عين بسام", "بئر غبالو", "رايس"], "الهاشمية": ["الهاشمية"], "قصر البخاري": ["قصر البخاري"], "بشلول": ["بشلول", "أغبالو"], "سوق الخميس": ["سوق الخميس"], "بني منصور": ["بني منصور"] },
+      "11": { "تمنراست": ["تمنراست", "أبلسة"], "تازروك": ["تازروك"], "عين صالح": ["عين صالح", "فقارة الزوى"], "سيلت": ["سيلت"], "تين زواتين": ["تين زواتين"], "عين قزام": ["عين قزام"], "إدلس": ["إدلس"] },
+      "12": { "تبسة": ["تبسة", "الحمامات", "بكارية"], "العقلة": ["العقلة", "بئر العاتر", "الصفصاف الأوسر"], "بئر العاتر": ["بئر العاتر", "الونزة", "فركان"], "الشريعة": ["الشريعة", "ثليجان"], "الونزة": ["الونزة", "مرسط", "العوينات"], "أم علي": ["أم علي", "صفصاف الوسرى"], "نقرين": ["نقرين", "فركان"], "الماء الأبيض": ["الماء الأبيض"], "المريج": ["المريج"], "الحويجبات": ["الحويجبات"] },
+      "13": { "تلمسان": ["تلمسان", "المنصورة", "شتوان"], "مغنية": ["مغنية", "بني بوسعيد", "سيدي مجاهد"], "الغزوات": ["الغزوات", "دار يغمراسن", "السواحلية"], "ندرومة": ["ندرومة", "جبالة", "عين فتاح"], "سبدو": ["سبدو", "العريشة", "سيدي الجيلالي"], "الرمشي": ["الرمشي", "بني وارص", "سبعة شيوخ"], "الحناية": ["الحناية", "عين تالوت", "بني سنوس"], "باب العسة": ["باب العسة", "سوق الثلاثاء"], "بني سنوس": ["بني سنوس", "العزايل"], "أولاد ميمون": ["أولاد ميمون", "بني سمير"], "مرسى بن مهيدي": ["مرسى بن مهيدي", "مسيردة الفواقة"], "صبرة": ["صبرة", "بوحلو"], "هنين": ["هنين"], "عين فزة": ["عين فزة"] },
+      "14": { "تيارت": ["تيارت", "عين دزاريت", "مغيلة"], "السوقر": ["السوقر", "عين الذهب"], "فرندة": ["فرندة", "عين الحديد", "تخمارت"], "مهدية": ["مهدية", "السبت", "الناظورة"], "قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"], "الرحوية": ["الرحوية", "مادنة"], "مدروسة": ["مدروسة", "سيدي بختي"], "حمادية": ["حمادية", "رشمي"], "مشرع الصفا": ["مشرع الصفا", "تاقدمت"], "عين كرمس": ["عين كرمس", "جبيلة الرصفة"], "دحموني": ["دحموني"], "وادي ليلي": ["وادي ليلي", "سيدي علي ملال"], "فجيجة": ["فجيجة"] },
+      "15": { "تيزي وزو": ["تيزي وزو", "ذراع الميزان", "تيزي راشد"], "عزازقة": ["عزازقة", "إفرحونن", "تيمزريت"], "ذراع الميزان": ["ذراع الميزان", "تيرمتين", "فريحة"], "تيقزيرت": ["تيقزيرت", "إفليسن", "أيت شافعة"], "بوغني": ["بوغني", "مقلع", "آسي يوسف"], "عين الحمام": ["عين الحمام", "أيت يحيى", "أبي يوسف"], "الأربعاء ناث إيراثن": ["الأربعاء ناث إيراثن", "إيرجن", "أيت أوقنوان"], "واضية": ["واضية", "أغريب", "تيزي نتلاتا"], "بني يني": ["بني يني", "إيفيغاء"], "مقلع": ["مقلع", "سوق الإثنين"], "بني دوالة": ["بني دوالة", "أيت محمود"], "ذراع بن خدة": ["ذراع بن خدة", "تادمايت", "سيدي نعمان"], "ماكودة": ["ماكودة", "بوزغن"], "تيزي غنيف": ["تيزي غنيف", "مزرانة"], "بوزغن": ["بوزغن", "إعكوران"], "واسييف": ["واسييف", "أيت بوادو"], "معاتقة": ["معاتقة", "سوق الحد"], "تيميزار": ["تيميزار"] },
+      "16": { "سيدي امحمد": ["سيدي امحمد", "الجزائر الوسطى", "المدنية", "المرادية"], "باب الوادي": ["باب الوادي", "قصبة", "بولوغين", "وادي قريش", "الحمامات"], "حسين داي": ["حسين داي", "القبة", "المقرية", "بن عمر"], "بئر مراد رايس": ["بئر مراد رايس", "حيدرة", "جسر قسنطينة", "الأبيار", "بئر خادم"], "بوزريعة": ["بوزريعة", "بن عكنون", "بني مسوس"], "الحراش": ["الحراش", "باش جراح", "بوروبة", "وادي السمار"], "الدار البيضاء": ["الدار البيضاء", "باب الزوار", "برج الكيفان", "برج البحري", "المرسى", "عين طاية", "المحمدية"], "الرويبة": ["الرويبة", "الرغاية", "هراوة"], "بئر توتة": ["بئر توتة", "تسالة المرجة", "أولاد شبل", "سيدي موسى", "الحطاطبة"], "زرالدة": ["زرالدة", "الرحمانية", "معالمة", "السطاوالي", "سويدانية"], "درارية": ["درارية", "العاشور", "بابا حسن", "خرايسية", "الدويرة"], "براقي": ["براقي", "الكاليتوس"], "الشراقة": ["الشراقة", "عين البنيان", "دالي إبراهيم"] },
+      "17": { "الجلفة": ["الجلفة", "عين معبد"], "عين الإبل": ["عين الإبل", "تاعظميت", "زعفرانة", "القديد", "أولاد الشيخ"], "حد الصحاري": ["حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس"], "حاسي بحبح": ["حاسي بحبح", "حاسي العش", "زكار", "مليليحة"], "الشارف": ["الشارف", "بني يعقوب"], "دار الشيوخ": ["دار الشيوخ", "الذريعة"], "سيدي لعجال": ["سيدي لعجال"], "فيض البطمة": ["فيض البطمة", "أم العظام", "عمورة"], "مسعد": ["مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة"], "الإدريسية": ["الإدريسية", "عين الشهداء", "أم الشمل"], "البيرين": ["البيرين", "بنهار", "سيدي بايزيد"], "سي محجوب": ["سي محجوب", "حاسي فدول", "المجبارة"], "العمارية": ["العمارية", "قرنيني"] },
+      "18": { "جيجل": ["جيجل", "العوانة", "زيامة منصورية"], "الطاهير": ["الطاهير", "الشقفة", "الأمير عبد القادر", "أولاد رابح"], "الميلية": ["الميلية", "أولاد يحيى خدروش", "سيدي معروف", "بني ياجيس"], "السطارة": ["السطارة", "غبالة"], "برج الطهر": ["برج الطهر", "بوسيف أولاد عسكر"], "جيملا": ["جيملا", "بوراوي بلهادف"] },
+      "19": { "سطيف": ["سطيف", "أولاد صابر", "عين عباسة"], "العلمة": ["العلمة", "بازر سكرة", "قجال", "بئر العرش"], "عين ولمان": ["عين ولمان", "قصر الأبطال", "أولاد سي أحمد", "آيت نوال مزادة"], "بوقاعة": ["بوقاعة", "عين الروى", "تالة إيفاسن", "بني ورتيلان"], "بني عزيز": ["بني عزيز", "عين السبت"], "صالح باي": ["صالح باي", "بني فودة", "تيزي نبشار"], "عين أرنات": ["عين أرنات", "مزلوق", "الولجة"], "حمام قرقور": ["حمام قرقور", "الدهامشة"], "عموشة": ["عموشة", "تيزي"], "بابور": ["بابور", "سرج الغول"], "حمام السخنة": ["حمام السخنة", "تالة"], "عين الكبيرة": ["عين الكبيرة", "أولاد عدوان"], "جميلة": ["جميلة", "بني حسين"], "عين آزال": ["عين آزال", "عين الحجر"] },
+      "20": { "سعيدة": ["سعيدة", "عين السلطان", "عوينات"], "عين الحجر": ["عين الحجر", "سيدي أحمد", "أولاد خالد"], "يوب": ["يوب", "تيرسين"], "الحساسنة": ["الحساسنة", "سيدي بوبكر"], "أولاد إبراهيم": ["أولاد إبراهيم", "معمورة"] },
+      "21": { "سكيكدة": ["سكيكدة", "فلفلة", "الحروش"], "عزابة": ["عزابة", "جندل سعدي محمد", "الحدائق", "بين الويدان"], "القل": ["القل", "الشرايع", "بني زيد", "المرسى"], "تمالوس": ["تمالوس", "عين قشرة", "أم الطوب"], "رمضان جمال": ["رمضان جمال", "بوشطاطة", "عين بوزيان"], "سيدي مزغيش": ["سيدي مزغيش", "السبت"], "أولاد عطية": ["أولاد عطية", "وادي الزهور"], "بني بشير": ["بني بشير"] },
+      "22": { "سيدي بلعباس": ["سيدي بلعباس", "سيدي لحسن", "سيدي إبراهيم"], "تلاغ": ["تلاغ", "ضاية"], "بن باديس": ["بن باديس", "حاسي زهانة", "باديس"], "سفيزف": ["سفيزف", "بوحنيفية", "مسيد"], "عين البرد": ["عين البرد", "مولاي سليسن", "تلموني"], "مرحوم": ["مرحوم", "شطوان"], "تنيرة": ["تنيرة", "وادي السبع"], "رأس الماء": ["رأس الماء"], "مصطفى بن إبراهيم": ["مصطفى بن إبراهيم"], "سيدي علي بوسيدي": ["سيدي علي بوسيدي"], "تسالة": ["تسالة", "عين قادة"], "حاسي دحو": ["حاسي دحو"], "مرين": ["مرين"], "وادي تاوريرة": ["وادي تاوريرة"] },
+      "23": { "عنابة": ["عنابة", "البوني", "سيدي عمار"], "الحجار": ["الحجار"], "برحال": ["برحال", "وادي العنب", "التريعات"], "شطايبي": ["شطايبي"], "عين الباردة": ["عين الباردة", "الشرفة"], "سرايدي": ["سرايدي"] },
+      "24": { "قالمة": ["قالمة", "بن جراح", "هليوبوليس"], "وادي الزناتي": ["وادي الزناتي", "عين رقادة", "تاملوكة"], "بوشقوف": ["بوشقوف", "لخزارة", "الدهوارة"], "حمام دباغ": ["حمام دباغ", "روكني"], "قلعة بوصبع": ["قلعة بوصبع", "جبالة الخميس"], "عين مخلوف": ["عين مخلوف", "عين العربي"], "لخزارة": ["لخزارة"], "حمام النبايل": ["حمام النبايل", "وادي الشحم"] },
+      "25": { "قسنطينة": ["قسنطينة", "الخروب", "حامة بوزيان"], "ديدوش مراد": ["ديدوش مراد"], "زيغود يوسف": ["زيغود يوسف", "بني حميدان"], "عين عبيد": ["عين عبيد", "ابن باديس"], "إبن زياد": ["إبن زياد", "مسعود بوجريو"] },
+      "26": { "المدية": ["المدية", "ذراع السمار", "تمزقيدة"], "قصر البخاري": ["قصر البخاري", "سغوان", "مفاتحة"], "البرواقية": ["البرواقية", "العزيزية"], "بني سليمان": ["بني سليمان", "سيدي الربيع", "بوشراحيل"], "عزيز": ["عزيز", "أولاد عنتر", "بوغزول"], "شلالة العذاورة": ["شلالة العذاورة", "تافراوت"], "عين بوسيف": ["عين بوسيف", "الكاف الأخضر", "أولاد هلال"], "وزرة": ["وزرة"], "تابلات": ["تابلات", "العيساوية"], "دراق": ["دراق"] },
+      "27": { "مستغانم": ["مستغانم", "مزغران", "ستيدية"], "عين تادلس": ["عين تادلس", "واد الخير", "صور"], "سيدي علي": ["سيدي علي", "تازقايت", "أولاد مع الله"], "بوقيراط": ["بوقيراط", "صفصاف", "ماسرة"], "حاسي ماماش": ["حاسي ماماش", "خير الدين"], "عشعاشة": ["عشعاشة", "نكمارية", "خضرة"], "سيدي لخضر": ["سيدي لخضر", "أولاد بوغالم"] },
+      "28": { "المسيلة": ["المسيلة", "المعاضيد", "أولاد منصور"], "بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم"], "سيدي عيسى": ["سيدي عيسى", "بوطي السايح", "بن سرور"], "مقرة": ["مقرة", "برهوم", "عين الخضراء"], "حمام الضلعة": ["حمام الضلعة", "أولاد دراج"], "عين الملح": ["عين الملح", "سيدي عامر"], "شلال": ["شلال"], "خبانة": ["خبانة"], "جبل مساعد": ["جبل مساعد", "سليم"], "مجدل": ["مجدل"], "أولاد ماضي": ["أولاد ماضي"], "بئر الفضة": ["بئر الفضة"] },
+      "29": { "معسكر": ["معسكر", "البرج", "الكرط"], "سيق": ["سيق", "عقاز", "الزهانة"], "محمدية": ["محمدية", "فرقة", "سيدي عبد المؤمن"], "تيغنيف": ["تيغنيف", "سيدي قادة", "ماقضة"], "غريس": ["غريس", "فروحة", "ماوسة"], "وادي الأبطال": ["وادي الأبطال", "عوف"], "بوحنيفية": ["بوحنيفية", "الحشم"], "الهاشمية": ["الهاشمية", "المامونية"], "عين فارس": ["عين فارس", "القطار"], "تيزي": ["تيزي", "وادي التاغية"], "عقباز": ["عقباز"], "حسين": ["حسين"] },
+      "30": { "ورقلة": ["ورقلة", "الرويسات", "عين البيضاء"], "حاسي مسعود": ["حاسي مسعود"], "البرمة": ["البرمة"], "سيدي خويلد": ["سيدي خويلد"], "أنقوسة": ["أنقوسة"] },
+      "31": { "وهران": ["وهران", "بئر الجير", "السانيا"], "أرزيو": ["أرزيو", "بطيوة", "عين البية"], "عين الترك": ["عين الترك", "المرسى الكبير", "بوسفر", "العنصر"], "وادي تليلات": ["وادي تليلات", "طفراوي", "سيدي بن يبقى"], "قديل": ["قديل", "حاسي بن عقبة"], "بوتليليس": ["بوتليليس", "عين الكرمة", "مسرغين"], "حاسي بونيف": ["حاسي بونيف"] },
+      "32": { "البيض": ["البيض", "ستيتن", "الكراكدة"], "بريزينة": ["بريزينة", "غسول"], "بوسمغون": ["بوسمغون"], "الرقاصة": ["الرقاصة"], "الأبيض سيدي الشيخ": ["الأبيض سيدي الشيخ", "أربوات", "عسلة"], "بوقطب": ["بوقطب", "الشقيق"], "الشلالة": ["الشلالة"], "كريزة": ["كريزة"] },
+      "33": { "إليزي": ["إليزي", "إن أمناس"], "إن أمناس": ["إن أمناس", "برج عمر إدريس"] },
+      "34": { "برج بوعريريج": ["برج بوعريريج", "العناصر", "حسناوة"], "رأس الوادي": ["رأس الوادي", "أولاد دحمان", "عين تاغروت"], "المنصورة": ["المنصورة", "الماين", "بليمور"], "مجانة": ["مجانة", "تاسامارت", "خليل"], "بئر قاصد علي": ["بئر قاصد علي", "جعافرة"], "برج الغدير": ["برج الغدير", "سيدي امبارك"], "الحمادية": ["الحمادية"], "أولاد براهم": ["أولاد براهم"] },
+      "35": { "بومرداس": ["بومرداس", "كوريفة", "تجلين"], "برج منايل": ["برج منايل", "الزموري", "سي مصطفى"], "الثنية": ["الثنية", "بني عمران", "سوق الحد"], "دلس": ["دلس", "أعفير"], "يسر": ["يسر"], "بغلية": ["بغلية", "تاورقة", "سيدي داود"], "الخميس الخشنة": ["الخميس الخشنة", "أولاد موسى", "الحمادي"], "بودواو": ["بودواو", "بودواو البحري"], "ناصرية": ["ناصرية", "لقاطة"] },
+      "36": { "الطارف": ["الطارف", "بوحجار"], "القالة": ["القالة", "العيون", "الرمل السوق"], "بن مهيدي": ["بن مهيدي", "الشافية", "بوثلجة"], "الذرعان": ["الذرعان", "شبيطة مختار", "وادي الزيتون"], "البسباس": ["البسباس", "زريزر"], "الزيتونة": ["الزيتونة"] },
+      "37": { "تندوف": ["تندوف", "أم العسل"] },
+      "38": { "تيسمسيلت": ["تيسمسيلت", "سيدي عابد"], "ثنية الحد": ["ثنية الحد", "سيدي بوتشنت"], "برج بونعامة": ["برج بونعامة", "بني شعيب"], "لاردجم": ["لاردجم", "معاصم"], "خميستي": ["خميستي", "العيون"], "عماري": ["عماري", "سيدي سليمان"], "أولاد بسام": ["أولاد بسام"], "الأزهرية": ["الأزهرية"] },
+      "39": { "الوادي": ["الوادي", "كوينين", "البياضة"], "الرباح": ["الرباح", "النخلة", "الدبداب"], "الطالب العربي": ["الطالب العربي", "الورماس"], "حاسي خليفة": ["حاسي خليفة", "الطريفاوي"], "دبيلة": ["دبيلة", "حساني عبد الكريم"], "الرقيبة": ["الرقيبة"], "الوغلة": ["الوغلة"] },
+      "40": { "خنشلة": ["خنشلة", "بغاي", "الرميلة"], "قايس": ["قايس", "متوسة"], "ششار": ["ششار", "جلال"], "أولاد رشاش": ["أولاد رشاش", "المحمل"], "بابار": ["بابار", "إليغ"], "الحامة": ["الحامة", "أنسيغة"], "بوحمامة": ["بوحمامة", "تامزة"], "عين الطويلة": ["عين الطويلة"] },
+      "41": { "سوق أهراس": ["سوق أهراس", "الزوابي", "الحدادة"], "سدراتة": ["سدراتة", "الرايس", "الخضارة"], "تالة": ["تالة", "أولاد إدريس"], "أم العظائم": ["أم العظائم", "تيفاش"], "مداوروش": ["مداوروش", "الحننة"], "تاورة": ["تاورة"], "أولاد مومن": ["أولاد مومن"], "مشرع هواري بومدين": ["مشرع هواري بومدين"], "المراهنة": ["المراهنة"] },
+      "42": { "تيبازة": ["تيبازة", "الناظور"], "شرشال": ["شرشال", "سيدي غيلاس", "قوراية"], "القليعة": ["القليعة", "فوكة", "الدويرة"], "حجوط": ["حجوط", "مراد", "بورقيقة"], "سيدي أعمر": ["سيدي أعمر", "مسلمون"], "بواسماعيل": ["بواسماعيل"], "الداموس": ["الداموس"], "أغبال": ["أغبال"] },
+      "43": { "ميلة": ["ميلة", "الرواشد", "سيدي خليفة"], "شلغوم العيد": ["شلغوم العيد", "عين الملوك"], "فرجيوة": ["فرجيوة", "يحيى بن قشة", "أولاد خلف"], "تلاغمة": ["تلاغمة", "وادي سقان", "المشيرة"], "وادي العثمانية": ["وادي العثمانية", "أحمد راشدي"], "بوحاتم": ["بوحاتم", "الذراع"], "ترعي باينان": ["ترعي باينان", "عميرة أراس"], "العياضي برباس": ["العياضي برباس"], "تاجنانت": ["تاجنانت", "بن يحيى عبد الرحمان"], "سيدي مروان": ["سيدي مروان", "وادي النجاء"], "عين البيضاء أحريش": ["عين البيضاء أحريش"], "قرارم قوقة": ["قرارم قوقة", "حمالة"], "زغاية": ["زغاية"] },
+      "44": { "عين الدفلى": ["عين الدفلى", "تاشتة زغودة", "العبادية"], "مليانة": ["مليانة", "عين التركي"], "خميس مليانة": ["خميس مليانة", "سيدي الأخضر"], "العطاف": ["العطاف", "بئر ولد خليفة", "تاغزوت"], "جندل": ["جندل", "أولاد بن عبد القادر"], "حمام ريغة": ["حمام ريغة", "حسنية"], "البطحية": ["البطحية"], "بومدفع": ["بومدفع", "عريب"], "برج الأمير خالد": ["برج الأمير خالد", "مخاطرية"], "روينة": ["روينة", "زدين"], "العامرة": ["العامرة"], "سيدي لخضر": ["سيدي لخضر"] },
+      "45": { "النعامة": ["النعامة", "تيوت"], "مشرية": ["مشرية"], "عين الصفراء": ["عين الصفراء"], "مكمن بن عمار": ["مكمن بن عمار", "قصابي"], "عسلة": ["عسلة"], "سفيسيفة": ["سفيسيفة"] },
+      "46": { "عين تموشنت": ["عين تموشنت", "سيدي بن عدة", "أغلال"], "بني صاف": ["بني صاف", "سيدي صافي"], "حمام بوحجر": ["حمام بوحجر", "تامزورة", "شنتوف"], "المالح": ["المالح", "تارقة"], "العامرية": ["العامرية", "حاسي الغلة"], "وادي الصباح": ["وادي الصباح", "أولاد الكيحل"], "المساعيد": ["المساعيد"] },
+      "47": { "غرداية": ["غرداية", "ضاية بن ضحوة"], "متليلي": ["متليلي", "المنصورة"], "بريان": ["بريان", "سبسب"], "العطف": ["العطف", "بونورة"], "القرارة": ["القرارة", "زلفانة"], "بنورة": ["بنورة"] },
+      "48": { "غليزان": ["غليزان", "بلعسل بوزقزة", "وادي الجمعة"], "وادي رهيو": ["وادي رهيو", "عمي موسى", "المرجة"], "مازونة": ["مازونة", "سيدي خطاب", "مري"], "الحمادنة": ["الحمادنة", "وادي السلام"], "منداس": ["منداس", "سيدي لزرق"], "زمورة": ["زمورة", "دار بن عبد الله"], "يليل": ["يليل", "عين الرحمة"], "جديوية": ["جديوية", "الحمري"], "سيدي امحمد بن علي": ["سيدي امحمد بن علي", "بني درقن"], "العلمة": ["العلمة", "القلعة"], "الرمكة": ["الرمكة"] },
+      "49": { "تيميمون": ["تيميمون", "أولاد سعيد"], "أوقروت": ["أوقروت", "دلدول", "متارفة"], "تينركوك": ["تينركوك", "قصر قدور"], "شروين": ["شروين", "طالمين"] },
+      "50": { "برج باجي مختار": ["برج باجي مختار", "تيمياوين"] },
+      "51": { "أولاد جلال": ["أولاد جلال", "الدوسن", "الشعيبة"], "سيدي خالد": ["سيدي خالد", "رأس الميعاد"] },
+      "52": { "بني عباس": ["بني عباس", "تامترت", "بني يخلف"], "إقلي": ["إقلي", "تيمودي"] },
+      "53": { "إن صالح": ["إن صالح", "فقارة الزوى", "إن غار"] },
+      "54": { "إن قزام": ["إن قزام", "تين زواتين"] },
+      "55": { "تقرت": ["تقرت", "نزلة", "الطيبات"], "تماسين": ["تماسين", "بلدة عمر"], "الحجيرة": ["الحجيرة", "العالية"], "المقارين": ["المقارين", "سيدي سليمان"] },
+      "56": { "جانت": ["جانت", "برج الحواس"] },
+      "57": { "المغير": ["المغير", "سيدي خليل", "أم الطيور", "سطيل"], "جامعة": ["جامعة", "تندلة", "المقرن"] },
+      "58": { "المنيعة": ["المنيعة", "حاسي القارة", "حاسي الفحل"] }
     };
 
     let db = null;
@@ -1327,8 +1811,15 @@
       return digits.padStart(2, "0").slice(-2);
     }
 
+    function stripParentDairaLabel(name) {
+      const raw = String(name || "").trim();
+      if (!raw) return "";
+      const parts = raw.split(/\s*[-–—_]\s*/);
+      return (parts[0] || raw).trim();
+    }
+
     function normalizeCommuneKey(name) {
-      return String(name || "")
+      return stripParentDairaLabel(name)
         .replace(/[\u064B-\u065F\u0670]/g, "")
         .replace(/[إأآا]/g, "ا")
         .replace(/ى/g, "ي")
@@ -1379,14 +1870,12 @@
         if (Array.isArray(item.communes) && item.communes.length > 0) {
           item.communes.forEach(c => {
             if (typeof c === "string") {
-              rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: c.trim() });
+              rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(c) });
             } else if (c && typeof c === "object") {
-              rows.push({
-                wilaya_code: wCode,
-                wilaya_name_ar: wName,
-                daira_name_ar: pickField(c, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]),
-                commune_name_ar: pickField(c, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "name_ar", "name"])
-              });
+              const dName = pickField(c, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]);
+              const cName = pickField(c, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "name_ar", "name"]);
+              if (dName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(dName) });
+              if (cName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(cName) });
             }
           });
           return;
@@ -1394,12 +1883,13 @@
 
         if (item.dairas && typeof item.dairas === "object" && !Array.isArray(item.dairas)) {
           Object.entries(item.dairas).forEach(([dName, arr]) => {
-            const dClean = String(dName || "").trim();
-            if (dClean) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: dClean });
+            const dClean = stripParentDairaLabel(dName);
+            if (dClean && dClean !== "البلديات") rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: dClean });
             const list = Array.isArray(arr) ? arr : Object.values(arr || {});
             list.forEach(c => {
               const cName = typeof c === "string" ? c : pickField(c || {}, ["commune_ar", "commune_name_ar", "commune_name", "commune", "name_ar", "name"]);
-              if (String(cName || "").trim()) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: String(cName).trim() });
+              const cClean = stripParentDairaLabel(cName);
+              if (cClean) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: cClean });
             });
           });
           return;
@@ -1407,8 +1897,8 @@
 
         const communeName = pickField(item, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "baladia", "name_ar", "name"]);
         const dairaName = pickField(item, ["daira_name_ar", "daira_name", "daira_name_ascii", "daira", "district"]);
-        if (dairaName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: dairaName });
-        if (communeName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "", commune_name_ar: communeName });
+        if (dairaName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(dairaName) });
+        if (communeName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(communeName) });
       });
       return rows;
     }
@@ -1438,8 +1928,8 @@
       });
 
       const pushFlatName = (w, name) => {
-        const clean = String(name || "").trim();
-        if (!clean) return;
+        const clean = stripParentDairaLabel(name);
+        if (!clean || clean === "البلديات") return;
         const key = normalizeCommuneKey(clean);
         if (w._seenCommunes.has(key)) return;
         w._seenCommunes.add(key);
@@ -1464,7 +1954,6 @@
           });
         }
         const w = wilayasMap.get(code);
-        pushFlatName(w, row.daira_name_ar);
         pushFlatName(w, row.commune_name_ar);
       });
 
@@ -1517,7 +2006,7 @@
       const seen = new Set();
       Object.values(wilayaObj.dairas).forEach(communes => {
         (communes || []).forEach(communeName => {
-          const commune = String(communeName || "").trim();
+          const commune = stripParentDairaLabel(communeName);
           if (!commune) return;
           const key = normalizeCommuneKey(commune);
           if (seen.has(key)) return;
@@ -1533,18 +2022,23 @@
       if (!cSel || cSel.selectedIndex < 0) return { commune: "", daira: "" };
       const opt = cSel.options[cSel.selectedIndex];
       if (!opt || !opt.value) return { commune: "", daira: "" };
-      const commune = String(opt.dataset.commune || "").trim();
+      const commune = stripParentDairaLabel(opt.dataset.commune || opt.textContent || "");
       return { commune, daira: commune };
     }
 
     let categories = normalizeCategoriesList(JSON.parse(localStorage.getItem("wp_categories_v1") || "null") || DEFAULT_CATEGORIES);
-    wilayasData = normalizeWilayasList(JSON.parse(localStorage.getItem("wp_wilayas_v3") || "null"));
+    wilayasData = normalizeWilayasList(null);
     let products = JSON.parse(localStorage.getItem("wp_empty_products_v1") || "[]");
     let orders = JSON.parse(localStorage.getItem("wp_beige_orders_v1") || "[]");
     let seenStatusMap = JSON.parse(localStorage.getItem("wp_seen_order_statuses_v1") || "{}");
     let dhdApiToken = localStorage.getItem("wp_dhd_api_token") || DEFAULT_DHD_API_TOKEN;
 
-    let currentCategory = "all", activeProduct = null, selectedVariantIdx = 0, selectedCustomChoice = "", deliveryType = "home", orderQty = 1;
+    let currentCategory = "all";
+    let activeProduct = null;
+    let selectedVariantIdx = 0;
+    let selectedCustomChoice = "";
+    let deliveryType = "home";
+    let orderQty = 1;
     let editingProductId = null;
     let draftSlots = [{ colorName: "أساسي", hex: "#1d4ed8", img: "" }];
     let draftChoices = ["", "", ""];
@@ -1611,8 +2105,8 @@
         0
       );
       const msg = raw
-        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة) من GitHub ودمج أسعار Firebase.`
-        : `تم الاعتماد على ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة) الكاملة.`;
+        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة مدمجة) من GitHub ودمج أسعار Firebase.`
+        : `تم الاعتماد على ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة مدمجة) الكاملة.`;
       setWilayaStatusMessage(msg, false);
       if (!silent) showToast(msg);
     }
@@ -1702,7 +2196,9 @@
       if (lastPhone) runOrderTracking();
       else renderTrackResults([], "");
     }
+
     function closeTrackModal() { document.getElementById("trackModal").classList.remove("open"); updateOrdersBadge(); }
+
     function runOrderTracking() {
       const raw = document.getElementById("trackPhoneInput").value.trim();
       const target = normalizePhone(raw);
@@ -1712,6 +2208,7 @@
       renderTrackResults(matches.map(o => ({ ...o, _wasNew: isOrderStatusUnread(o) })), raw);
       markOrdersAsSeen(matches);
     }
+
     function renderTrackResults(matches, rawPhone = "") {
       const box = document.getElementById("trackResultsList");
       if (!rawPhone) { box.innerHTML = `<div class="empty-store-box">اكتب رقم الهاتف الذي طلبت به لعرض حالة طلبك.</div>`; return; }
@@ -1724,7 +2221,7 @@
             <span class="status-pill ${st.cls}">${st.label}</span>
           </div>
           <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
-          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${o.commune} • ${formatDZD(o.total)}</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${stripParentDairaLabel(o.commune)} • ${formatDZD(o.total)}</div>
           <div class="status-steps">${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}</div>
         </div>`;
       }).join("");
@@ -2119,7 +2616,7 @@
           <div style="flex:1; font-size:11.5px;">
             <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);"><span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span></div>
             <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
-            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • بلدية: ${o.commune} (${o.delivery})</div>
+            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • بلدية: ${stripParentDairaLabel(o.commune)} (${o.delivery})</div>
             <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
               ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === (o.status || "seen") ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
             </select>
@@ -2168,19 +2665,11 @@
     function loadShippingEditor() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
       document.getElementById("editHomePrice").value = w.home; document.getElementById("editOfficePrice").value = w.office;
-      const dairaNames = Object.keys(w.dairas || {});
-      document.getElementById("shippingDairaSelect").innerHTML = dairaNames.length ? dairaNames.map(d => `<option value="${d}">دائرة: ${d}</option>`).join("") : `<option value="">لا توجد دوائر</option>`;
-      onShippingEditorDairaChange();
-    }
-    function onShippingEditorDairaChange() {
-      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      const dairaName = document.getElementById("shippingDairaSelect").value;
-      document.getElementById("editDairaHomePrice").value = w?.dairaPrices?.[dairaName]?.home ?? "";
-      document.getElementById("editDairaOfficePrice").value = w?.dairaPrices?.[dairaName]?.office ?? "";
-      const communes = w?.dairas?.[dairaName] || [];
+      const communes = getWilayaCommunesWithDaira(w).map(x => x.commune);
       document.getElementById("shippingCommuneSelect").innerHTML = communes.length ? communes.map(c => `<option value="${c}">بلدية: ${c}</option>`).join("") : `<option value="">لا توجد بلديات</option>`;
       loadCommuneEditor();
     }
+    function onShippingEditorDairaChange() { loadCommuneEditor(); }
     function loadCommuneEditor() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
       const communeName = document.getElementById("shippingCommuneSelect").value;
@@ -2191,15 +2680,6 @@
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
       w.home = Number(document.getElementById("editHomePrice").value) || 0; w.office = Number(document.getElementById("editOfficePrice").value) || 0;
       persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ السعر الافتراضي لـ " + w.name);
-    }
-    function saveDairaShipping() {
-      const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
-      const dairaName = document.getElementById("shippingDairaSelect").value; if (!w || !dairaName) return;
-      if (!w.dairaPrices) w.dairaPrices = {};
-      const hRaw = document.getElementById("editDairaHomePrice").value.trim(), oRaw = document.getElementById("editDairaOfficePrice").value.trim();
-      if (hRaw === "" && oRaw === "") delete w.dairaPrices[dairaName];
-      else w.dairaPrices[dairaName] = { home: hRaw !== "" ? Number(hRaw) : w.home, office: oRaw !== "" ? Number(oRaw) : w.office };
-      persistLocalState(); if (db) db.ref("wilayas/" + w.code).set(w).catch(() => {}); updateSummary(); showToast("تم حفظ سعر دائرة " + dairaName);
     }
     function saveCommuneShipping() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
@@ -2243,7 +2723,7 @@
           const cList = Array.isArray(comJson) ? comJson : (comJson.data || comJson.communes || []);
           cList.forEach(c => {
             const w = wilayasData.find(x => x.code === String(c.wilaya_id || c.wilaya_code || "").padStart(2, "0"));
-            const cName = String(c.nom_ar || c.ar_name || c.nom || c.name || "").trim();
+            const cName = stripParentDairaLabel(c.nom_ar || c.ar_name || c.nom || c.name || "");
             if (w && cName) {
               if (!w.dairas) w.dairas = { "البلديات": [] };
               if (!w.dairas["البلديات"]) w.dairas["البلديات"] = [];
@@ -2325,7 +2805,8 @@
       db.ref("wilayas").on("value", snap => {
         const val = snap.val();
         if (!val || typeof val !== "object") return;
-        wilayasData = wilayasData.length ? mergeFirebasePricesIntoWilayas(wilayasData, val) : normalizeWilayasList(val, []);
+        const rebuilt = normalizeWilayasList(null, wilayasData);
+        wilayasData = mergeFirebasePricesIntoWilayas(rebuilt, val);
         persistLocalState(); initWilayas(); updateSummary();
         if (document.getElementById("adminModal").classList.contains("open")) initShippingEditor();
       });
