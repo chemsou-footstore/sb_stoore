@@ -1420,7 +1420,7 @@
           </div>
 
           <div id="wilayaStatusHint" style="font-size:11px; font-weight:700; color:var(--text-muted); margin:-4px 0 10px;">
-            جاري قراءة قائمة الولايات (58 ولاية - التقسيم القديم)...
+            جاري جلب قاعدة الولايات والدوائر والبلديات...
           </div>
 
           <div class="delivery-toggle">
@@ -1573,10 +1573,10 @@
       <div id="adminTabShipping" style="display:none;">
         <div style="background:#eff6ff; border:1px solid rgba(29,78,216,0.24); border-radius:12px; padding:9px; margin-bottom:10px;">
           <div style="font-size:11.5px; font-weight:900; color:var(--royal-blue); margin-bottom:5px;">
-            <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (58 ولاية - التقسيم القديم)
+            <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (ملف JSON خارجي)
           </div>
           <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;" id="adminWilayasSourceStatus">
-            يُقرأ تلقائياً من الرابط المعتمد (58 ولاية فقط) ثم تُدمج أسعار Firebase.
+            يُقرأ تلقائياً من ./baladya.json ثم تُدمج أسعار Firebase.
           </div>
           <input type="file" id="algeriaJsonFileInput" accept=".json,application/json" class="admin-input" style="background:#fff;" onchange="handleAlgeriaJsonFileUpload(event)" />
           <button type="button" onclick="reloadAlgeriaJsonFromPath()" style="width:100%; height:34px; border:none; border-radius:9px; background:var(--text-main); color:#fff; font-weight:800; font-size:11px; cursor:pointer;">
@@ -1607,12 +1607,6 @@
         <div style="background:var(--bg-cream); border:1px solid var(--border-light); border-radius:12px; padding:9px; margin-bottom:10px;">
           <div style="font-size:11px; font-weight:900; color:var(--royal-blue-dark); margin-bottom:6px;">
             <i class="fa-solid fa-sliders"></i> تخصيص سعر خاص لبلدية محددة داخل الولاية:
-          </div>
-
-          <select id="shippingDairaSelect" class="admin-select" style="display:none;" onchange="onShippingEditorDairaChange()"></select>
-          <div style="display:none; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
-            <input type="number" id="editDairaHomePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر الدائرة منزل (اختياري)" />
-            <input type="number" id="editDairaOfficePrice" class="admin-input" style="margin:0; background:#fff;" placeholder="سعر الدائرة مكتب (اختياري)" />
           </div>
 
           <select id="shippingCommuneSelect" class="admin-select" onchange="loadCommuneEditor()"></select>
@@ -1655,7 +1649,10 @@
     const DHD_API_BASE = "https://platform.dhd-dz.com/api/v1";
 
     const FIREBASE_DATABASE_URL = "https://sb-store-5db3c-default-rtdb.europe-west1.firebasedatabase.app/";
-    const GITHUB_ALGERIA_JSON_URLS = [
+
+    // المصدر الأساسي المحلي بجانب index.html ثم الرابط الاحتياطي
+    const ALGERIA_JSON_URLS = [
+      "./baladya.json",
       "https://raw.githubusercontent.com/islam-re/Algeria-wilayas/refs/heads/main/json/wilaya-daira-commune/wilaya-daira-commune-arabic.json"
     ];
 
@@ -1674,68 +1671,7 @@
       "56": "جانت", "57": "المغير", "58": "المنيعة"
     };
 
-    const WILAYAS_OFFICIAL_DAIRAS = {
-      "01": { "أدرار": ["أدرار", "تيمياوين"], "أولف": ["أولف", "تسابيت", "تيمقطن"], "رقان": ["رقان", "سالي"], "أوقروت": ["أوقروت", "دلدول", "متارفة"], "تيمي": ["تيمي"], "زاوية كنتة": ["زاوية كنتة", "إنظغ"] },
-      "02": { "الشلف": ["الشلف", "أم الدروع", "سنجاس"], "تنس": ["تنس", "سيدي عكاشة", "بني حواء"], "الكريمية": ["الكريمية", "بني بوعتاب", "هرنفة"], "تاجنة": ["تاجنة", "الرحمة", "بني راشد"], "أبو الحسن": ["أبو الحسن", "تلعصة", "بنايرية"], "الزبوجة": ["الزبوجة", "بني زغيب", "وادي الفضة"], "بوقادير": ["بوقادير", "وادي سلي", "صبحة"], "عين مران": ["عين مران", "الحجاج"], "أولاد فارس": ["أولاد فارس", "بني راشد", "الأبيض مجاجة"], "وادي الفضة": ["وادي الفضة", "الشطية"] },
-      "03": { "الأغواط": ["الأغواط"], "أفلو": ["أفلو", "سبقاق", "وادي مزي"], "قصر الحيران": ["قصر الحيران", "بن ناصر بن شهرة"], "سيدي مخلوف": ["سيدي مخلوف", "تاويالة"], "حاسي الرمل": ["حاسي الرمل", "حاسي الدلاعة"], "عين ماضي": ["عين ماضي", "تاجموت", "الخنق"], "قلتة سيدي سعد": ["قلتة سيدي سعد", "العسافية"], "بريدة": ["بريدة", "الحويطة"], "الغيشة": ["الغيشة"] },
-      "04": { "أم البواقي": ["أم البواقي", "عين ببوش"], "عين البيضاء": ["عين البيضاء", "فكرينة", "الزرق", "بير الشهداء"], "عين مليلة": ["عين مليلة", "أولاد حملة", "أولاد قاسم"], "مسكيانة": ["مسكيانة", "بحير الشرقي", "الرحية"], "سوق نعمان": ["سوق نعمان", "أولاد زواي"], "قصر الصباحي": ["قصر الصباحي", "بوحاتم"], "الضلعة": ["الضلعة", "جحلي"], "سيقوس": ["سيقوس", "البلالة"], "عين كرشة": ["عين كرشة", "الهميلية", "أولاد نعار"] },
-      "05": { "باتنة": ["باتنة", "فسديس", "وادي الشعبة"], "أريس": ["أريس", "تيغانمين"], "بريكة": ["بريكة", "بيطام", "الجزار", "أولاد عمار", "سقانة"], "مروانة": ["مروانة", "حيدوسة", "قصر بلزمة"], "نقاوس": ["نقاوس", "بومقر"], "رأس العيون": ["رأس العيون", "الرحبات", "أولاد سلام"], "تازولت": ["تازولت", "عين التوتة"], "ثنية العابد": ["ثنية العابد", "إشمول"], "المعذر": ["المعذر", "جرمة"], "سريانة": ["سريانة", "لاز"], "عين جاسر": ["عين جاسر"], "منعة": ["منعة", "تيغرغار"], "أولاد سي سليمان": ["أولاد سي سليمان", "تالخمت"], "تيمقاد": ["تيمقاد", "أولاد فاضل"], "المدوكال": ["المدوكال"], "الشمرة": ["الشمرة"], "بوزينة": ["بوزينة", "لارباع"], "تكوت": ["تكوت", "غسيرة"] },
-      "06": { "بجاية": ["بجاية", "تالة حمزة"], "أميزور": ["أميزور", "بني معوش", "سماش", "أيت إسماعيل"], "أقبو": ["أقبو", "إغيل علي", "أيت رزق", "تامقرة"], "صدوق": ["صدوق", "تيزي نبربر", "بني كسيلة"], "تازملت": ["تازملت", "بني مليكش"], "خراطة": ["خراطة", "درا القايد", "أيت سماعيل"], "سيدي عيش": ["سيدي عيش", "تينبدار", "تيفرا"], "القصر": ["القصر", "توشة"], "إفري أوزلاقن": ["إفري أوزلاقن"], "أوكاس": ["أوكاس", "تشيلا"], "دلس": ["دلس"], "أدكار": ["أدكار", "تاعساست"], "شميني": ["شميني", "سوق أوفلا", "تبودجنان"], "تيشي": ["تيشي", "بني جليل"], "برباشة": ["برباشة", "كنديرة"], "أيت رزين": ["أيت رزين"] },
-      "07": { "بسكرة": ["بسكرة", "الحوش", "عين الناقة"], "سيدي عقبة": ["سيدي عقبة", "عين زعطوط", "الشعيبة"], "طولقة": ["طولقة", "بوشقرون", "ليوة", "برج بن عزوز"], "زريبة الوادي": ["زريبة الوادي", "المزيرعة", "الحاجب"], "مشونش": ["مشونش", "فوغالة"], "الوطاية": ["الوطاية", "القنطرة"], "أورلال": ["أورلال", "أوماش"], "جمورة": ["جمورة", "الفياض"], "القنطرة": ["القنطرة", "رأس الميعاد"], "سيدي خالد": ["سيدي خالد"] },
-      "08": { "بشار": ["بشار", "لحمر", "موغل"], "العبادلة": ["العبادلة", "مشروع هواري بومدين"], "بني ونيف": ["بني ونيف"], "تاغيت": ["تاغيت"], "إقلي": ["إقلي", "كرزاز"], "القنادسة": ["القنادسة"], "بني عباس": ["بني عباس", "تامترت"], "كرزاز": ["كرزاز", "تيمودي"], "أولاد خضير": ["أولاد خضير"], "تبلبالة": ["تبلبالة"] },
-      "09": { "البليدة": ["البليدة", "واد العلايق", "بني مراد"], "بوفاريك": ["بوفاريك", "الشبلي", "الصومعة"], "مفتاح": ["مفتاح", "الأربعاء"], "العفرون": ["العفرون", "وادي جر"], "الأربعاء": ["الأربعاء", "بوقرة"], "موزاية": ["موزاية", "الشريعة", "عين الرمانة"], "بوعرفة": ["بوعرفة", "بني تامو"], "بوينان": ["بوينان"], "الحروش": ["الحروش"] },
-      "10": { "البويرة": ["البويرة", "العجيبة", "أيت لعزيز"], "الأخضرية": ["الأخضرية", "قاديرية", "معالة", "بوكرام"], "سور الغزلان": ["سور الغزلان", "الحاكمية", "معمرين", "ديرة"], "مشدالة": ["مشدالة", "صحاريج", "أهل القصر"], "برج أوخريص": ["برج أوخريص", "تاغزوت", "الهاشمية"], "عين بسام": ["عين بسام", "بئر غبالو", "رايس"], "الهاشمية": ["الهاشمية"], "قصر البخاري": ["قصر البخاري"], "بشلول": ["بشلول", "أغبالو"], "سوق الخميس": ["سوق الخميس"], "بني منصور": ["بني منصور"] },
-      "11": { "تمنراست": ["تمنراست", "أبلسة"], "تازروك": ["تازروك"], "عين صالح": ["عين صالح", "فقارة الزوى"], "سيلت": ["سيلت"], "تين زواتين": ["تين زواتين"], "عين قزام": ["عين قزام"], "إدلس": ["إدلس"] },
-      "12": { "تبسة": ["تبسة", "الحمامات", "بكارية"], "العقلة": ["العقلة", "بئر العاتر", "الصفصاف الأوسر"], "بئر العاتر": ["بئر العاتر", "الونزة", "فركان"], "الشريعة": ["الشريعة", "ثليجان"], "الونزة": ["الونزة", "مرسط", "العوينات"], "أم علي": ["أم علي", "صفصاف الوسرى"], "نقرين": ["نقرين", "فركان"], "الماء الأبيض": ["الماء الأبيض"], "المريج": ["المريج"], "الحويجبات": ["الحويجبات"] },
-      "13": { "تلمسان": ["تلمسان", "المنصورة", "شتوان"], "مغنية": ["مغنية", "بني بوسعيد", "سيدي مجاهد"], "الغزوات": ["الغزوات", "دار يغمراسن", "السواحلية"], "ندرومة": ["ندرومة", "جبالة", "عين فتاح"], "سبدو": ["سبدو", "العريشة", "سيدي الجيلالي"], "الرمشي": ["الرمشي", "بني وارص", "سبعة شيوخ"], "الحناية": ["الحناية", "عين تالوت", "بني سنوس"], "باب العسة": ["باب العسة", "سوق الثلاثاء"], "بني سنوس": ["بني سنوس", "العزايل"], "أولاد ميمون": ["أولاد ميمون", "بني سمير"], "مرسى بن مهيدي": ["مرسى بن مهيدي", "مسيردة الفواقة"], "صبرة": ["صبرة", "بوحلو"], "هنين": ["هنين"], "عين فزة": ["عين فزة"] },
-      "14": { "تيارت": ["تيارت", "عين دزاريت", "مغيلة"], "السوقر": ["السوقر", "عين الذهب"], "فرندة": ["فرندة", "عين الحديد", "تخمارت"], "مهدية": ["مهدية", "السبت", "الناظورة"], "قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"], "الرحوية": ["الرحوية", "مادنة"], "مدروسة": ["مدروسة", "سيدي بختي"], "حمادية": ["حمادية", "رشمي"], "مشرع الصفا": ["مشرع الصفا", "تاقدمت"], "عين كرمس": ["عين كرمس", "جبيلة الرصفة"], "دحموني": ["دحموني"], "وادي ليلي": ["وادي ليلي", "سيدي علي ملال"], "فجيجة": ["فجيجة"] },
-      "15": { "تيزي وزو": ["تيزي وزو", "ذراع الميزان", "تيزي راشد"], "عزازقة": ["عزازقة", "إفرحونن", "تيمزريت"], "ذراع الميزان": ["ذراع الميزان", "تيرمتين", "فريحة"], "تيقزيرت": ["تيقزيرت", "إفليسن", "أيت شافعة"], "بوغني": ["بوغني", "مقلع", "آسي يوسف"], "عين الحمام": ["عين الحمام", "أيت يحيى", "أبي يوسف"], "الأربعاء ناث إيراثن": ["الأربعاء ناث إيراثن", "إيرجن", "أيت أوقنوان"], "واضية": ["واضية", "أغريب", "تيزي نتلاتا"], "بني يني": ["بني يني", "إيفيغاء"], "مقلع": ["مقلع", "سوق الإثنين"], "بني دوالة": ["بني دوالة", "أيت محمود"], "ذراع بن خدة": ["ذراع بن خدة", "تادمايت", "سيدي نعمان"], "ماكودة": ["ماكودة", "بوزغن"], "تيزي غنيف": ["تيزي غنيف", "مزرانة"], "بوزغن": ["بوزغن", "إعكوران"], "واسييف": ["واسييف", "أيت بوادو"], "معاتقة": ["معاتقة", "سوق الحد"], "تيميزار": ["تيميزار"] },
-      "16": { "سيدي امحمد": ["سيدي امحمد", "الجزائر الوسطى", "المدنية", "المرادية"], "باب الوادي": ["باب الوادي", "قصبة", "بولوغين", "وادي قريش", "الحمامات"], "حسين داي": ["حسين داي", "القبة", "المقرية", "بن عمر"], "بئر مراد رايس": ["بئر مراد رايس", "حيدرة", "جسر قسنطينة", "الأبيار", "بئر خادم"], "بوزريعة": ["بوزريعة", "بن عكنون", "بني مسوس"], "الحراش": ["الحراش", "باش جراح", "بوروبة", "وادي السمار"], "الدار البيضاء": ["الدار البيضاء", "باب الزوار", "برج الكيفان", "برج البحري", "المرسى", "عين طاية", "المحمدية"], "الرويبة": ["الرويبة", "الرغاية", "هراوة"], "بئر توتة": ["بئر توتة", "تسالة المرجة", "أولاد شبل", "سيدي موسى", "الحطاطبة"], "زرالدة": ["زرالدة", "الرحمانية", "معالمة", "السطاوالي", "سويدانية"], "درارية": ["درارية", "العاشور", "بابا حسن", "خرايسية", "الدويرة"], "براقي": ["براقي", "الكاليتوس"], "الشراقة": ["الشراقة", "عين البنيان", "دالي إبراهيم"] },
-      "17": { "الجلفة": ["الجلفة", "عين معبد"], "عين الإبل": ["عين الإبل", "تاعظميت", "زعفرانة", "القديد", "أولاد الشيخ"], "حد الصحاري": ["حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس"], "حاسي بحبح": ["حاسي بحبح", "حاسي العش", "زكار", "مليليحة"], "الشارف": ["الشارف", "بني يعقوب"], "دار الشيوخ": ["دار الشيوخ", "الذريعة"], "سيدي لعجال": ["سيدي لعجال"], "فيض البطمة": ["فيض البطمة", "أم العظام", "عمورة"], "مسعد": ["مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة"], "الإدريسية": ["الإدريسية", "عين الشهداء", "أم الشمل"], "البيرين": ["البيرين", "بنهار", "سيدي بايزيد"], "سي محجوب": ["سي محجوب", "حاسي فدول", "المجبارة"], "العمارية": ["العمارية", "قرنيني"] },
-      "18": { "جيجل": ["جيجل", "العوانة", "زيامة منصورية"], "الطاهير": ["الطاهير", "الشقفة", "الأمير عبد القادر", "أولاد رابح"], "الميلية": ["الميلية", "أولاد يحيى خدروش", "سيدي معروف", "بني ياجيس"], "السطارة": ["السطارة", "غبالة"], "برج الطهر": ["برج الطهر", "بوسيف أولاد عسكر"], "جيملا": ["جيملا", "بوراوي بلهادف"] },
-      "19": { "سطيف": ["سطيف", "أولاد صابر", "عين عباسة"], "العلمة": ["العلمة", "بازر سكرة", "قجال", "بئر العرش"], "عين ولمان": ["عين ولمان", "قصر الأبطال", "أولاد سي أحمد", "آيت نوال مزادة"], "بوقاعة": ["بوقاعة", "عين الروى", "تالة إيفاسن", "بني ورتيلان"], "بني عزيز": ["بني عزيز", "عين السبت"], "صالح باي": ["صالح باي", "بني فودة", "تيزي نبشار"], "عين أرنات": ["عين أرنات", "مزلوق", "الولجة"], "حمام قرقور": ["حمام قرقور", "الدهامشة"], "عموشة": ["عموشة", "تيزي"], "بابور": ["بابور", "سرج الغول"], "حمام السخنة": ["حمام السخنة", "تالة"], "عين الكبيرة": ["عين الكبيرة", "أولاد عدوان"], "جميلة": ["جميلة", "بني حسين"], "عين آزال": ["عين آزال", "عين الحجر"] },
-      "20": { "سعيدة": ["سعيدة", "عين السلطان", "عوينات"], "عين الحجر": ["عين الحجر", "سيدي أحمد", "أولاد خالد"], "يوب": ["يوب", "تيرسين"], "الحساسنة": ["الحساسنة", "سيدي بوبكر"], "أولاد إبراهيم": ["أولاد إبراهيم", "معمورة"] },
-      "21": { "سكيكدة": ["سكيكدة", "فلفلة", "الحروش"], "عزابة": ["عزابة", "جندل سعدي محمد", "الحدائق", "بين الويدان"], "القل": ["القل", "الشرايع", "بني زيد", "المرسى"], "تمالوس": ["تمالوس", "عين قشرة", "أم الطوب"], "رمضان جمال": ["رمضان جمال", "بوشطاطة", "عين بوزيان"], "سيدي مزغيش": ["سيدي مزغيش", "السبت"], "أولاد عطية": ["أولاد عطية", "وادي الزهور"], "بني بشير": ["بني بشير"] },
-      "22": { "سيدي بلعباس": ["سيدي بلعباس", "سيدي لحسن", "سيدي إبراهيم"], "تلاغ": ["تلاغ", "ضاية"], "بن باديس": ["بن باديس", "حاسي زهانة", "باديس"], "سفيزف": ["سفيزف", "بوحنيفية", "مسيد"], "عين البرد": ["عين البرد", "مولاي سليسن", "تلموني"], "مرحوم": ["مرحوم", "شطوان"], "تنيرة": ["تنيرة", "وادي السبع"], "رأس الماء": ["رأس الماء"], "مصطفى بن إبراهيم": ["مصطفى بن إبراهيم"], "سيدي علي بوسيدي": ["سيدي علي بوسيدي"], "تسالة": ["تسالة", "عين قادة"], "حاسي دحو": ["حاسي دحو"], "مرين": ["مرين"], "وادي تاوريرة": ["وادي تاوريرة"] },
-      "23": { "عنابة": ["عنابة", "البوني", "سيدي عمار"], "الحجار": ["الحجار"], "برحال": ["برحال", "وادي العنب", "التريعات"], "شطايبي": ["شطايبي"], "عين الباردة": ["عين الباردة", "الشرفة"], "سرايدي": ["سرايدي"] },
-      "24": { "قالمة": ["قالمة", "بن جراح", "هليوبوليس"], "وادي الزناتي": ["وادي الزناتي", "عين رقادة", "تاملوكة"], "بوشقوف": ["بوشقوف", "لخزارة", "الدهوارة"], "حمام دباغ": ["حمام دباغ", "روكني"], "قلعة بوصبع": ["قلعة بوصبع", "جبالة الخميس"], "عين مخلوف": ["عين مخلوف", "عين العربي"], "لخزارة": ["لخزارة"], "حمام النبايل": ["حمام النبايل", "وادي الشحم"] },
-      "25": { "قسنطينة": ["قسنطينة", "الخروب", "حامة بوزيان"], "ديدوش مراد": ["ديدوش مراد"], "زيغود يوسف": ["زيغود يوسف", "بني حميدان"], "عين عبيد": ["عين عبيد", "ابن باديس"], "إبن زياد": ["إبن زياد", "مسعود بوجريو"] },
-      "26": { "المدية": ["المدية", "ذراع السمار", "تمزقيدة"], "قصر البخاري": ["قصر البخاري", "سغوان", "مفاتحة"], "البرواقية": ["البرواقية", "العزيزية"], "بني سليمان": ["بني سليمان", "سيدي الربيع", "بوشراحيل"], "عزيز": ["عزيز", "أولاد عنتر", "بوغزول"], "شلالة العذاورة": ["شلالة العذاورة", "تافراوت"], "عين بوسيف": ["عين بوسيف", "الكاف الأخضر", "أولاد هلال"], "وزرة": ["وزرة"], "تابلات": ["تابلات", "العيساوية"], "دراق": ["دراق"] },
-      "27": { "مستغانم": ["مستغانم", "مزغران", "ستيدية"], "عين تادلس": ["عين تادلس", "واد الخير", "صور"], "سيدي علي": ["سيدي علي", "تازقايت", "أولاد مع الله"], "بوقيراط": ["بوقيراط", "صفصاف", "ماسرة"], "حاسي ماماش": ["حاسي ماماش", "خير الدين"], "عشعاشة": ["عشعاشة", "نكمارية", "خضرة"], "سيدي لخضر": ["سيدي لخضر", "أولاد بوغالم"] },
-      "28": { "المسيلة": ["المسيلة", "المعاضيد", "أولاد منصور"], "بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم"], "سيدي عيسى": ["سيدي عيسى", "بوطي السايح", "بن سرور"], "مقرة": ["مقرة", "برهوم", "عين الخضراء"], "حمام الضلعة": ["حمام الضلعة", "أولاد دراج"], "عين الملح": ["عين الملح", "سيدي عامر"], "شلال": ["شلال"], "خبانة": ["خبانة"], "جبل مساعد": ["جبل مساعد", "سليم"], "مجدل": ["مجدل"], "أولاد ماضي": ["أولاد ماضي"], "بئر الفضة": ["بئر الفضة"] },
-      "29": { "معسكر": ["معسكر", "البرج", "الكرط"], "سيق": ["سيق", "عقاز", "الزهانة"], "محمدية": ["محمدية", "فرقة", "سيدي عبد المؤمن"], "تيغنيف": ["تيغنيف", "سيدي قادة", "ماقضة"], "غريس": ["غريس", "فروحة", "ماوسة"], "وادي الأبطال": ["وادي الأبطال", "عوف"], "بوحنيفية": ["بوحنيفية", "الحشم"], "الهاشمية": ["الهاشمية", "المامونية"], "عين فارس": ["عين فارس", "القطار"], "تيزي": ["تيزي", "وادي التاغية"], "عقباز": ["عقباز"], "حسين": ["حسين"] },
-      "30": { "ورقلة": ["ورقلة", "الرويسات", "عين البيضاء"], "حاسي مسعود": ["حاسي مسعود"], "البرمة": ["البرمة"], "سيدي خويلد": ["سيدي خويلد"], "أنقوسة": ["أنقوسة"] },
-      "31": { "وهران": ["وهران", "بئر الجير", "السانيا"], "أرزيو": ["أرزيو", "بطيوة", "عين البية"], "عين الترك": ["عين الترك", "المرسى الكبير", "بوسفر", "العنصر"], "وادي تليلات": ["وادي تليلات", "طفراوي", "سيدي بن يبقى"], "قديل": ["قديل", "حاسي بن عقبة"], "بوتليليس": ["بوتليليس", "عين الكرمة", "مسرغين"], "حاسي بونيف": ["حاسي بونيف"] },
-      "32": { "البيض": ["البيض", "ستيتن", "الكراكدة"], "بريزينة": ["بريزينة", "غسول"], "بوسمغون": ["بوسمغون"], "الرقاصة": ["الرقاصة"], "الأبيض سيدي الشيخ": ["الأبيض سيدي الشيخ", "أربوات", "عسلة"], "بوقطب": ["بوقطب", "الشقيق"], "الشلالة": ["الشلالة"], "كريزة": ["كريزة"] },
-      "33": { "إليزي": ["إليزي", "إن أمناس"], "إن أمناس": ["إن أمناس", "برج عمر إدريس"] },
-      "34": { "برج بوعريريج": ["برج بوعريريج", "العناصر", "حسناوة"], "رأس الوادي": ["رأس الوادي", "أولاد دحمان", "عين تاغروت"], "المنصورة": ["المنصورة", "الماين", "بليمور"], "مجانة": ["مجانة", "تاسامارت", "خليل"], "بئر قاصد علي": ["بئر قاصد علي", "جعافرة"], "برج الغدير": ["برج الغدير", "سيدي امبارك"], "الحمادية": ["الحمادية"], "أولاد براهم": ["أولاد براهم"] },
-      "35": { "بومرداس": ["بومرداس", "كوريفة", "تجلين"], "برج منايل": ["برج منايل", "الزموري", "سي مصطفى"], "الثنية": ["الثنية", "بني عمران", "سوق الحد"], "دلس": ["دلس", "أعفير"], "يسر": ["يسر"], "بغلية": ["بغلية", "تاورقة", "سيدي داود"], "الخميس الخشنة": ["الخميس الخشنة", "أولاد موسى", "الحمادي"], "بودواو": ["بودواو", "بودواو البحري"], "ناصرية": ["ناصرية", "لقاطة"] },
-      "36": { "الطارف": ["الطارف", "بوحجار"], "القالة": ["القالة", "العيون", "الرمل السوق"], "بن مهيدي": ["بن مهيدي", "الشافية", "بوثلجة"], "الذرعان": ["الذرعان", "شبيطة مختار", "وادي الزيتون"], "البسباس": ["البسباس", "زريزر"], "الزيتونة": ["الزيتونة"] },
-      "37": { "تندوف": ["تندوف", "أم العسل"] },
-      "38": { "تيسمسيلت": ["تيسمسيلت", "سيدي عابد"], "ثنية الحد": ["ثنية الحد", "سيدي بوتشنت"], "برج بونعامة": ["برج بونعامة", "بني شعيب"], "لاردجم": ["لاردجم", "معاصم"], "خميستي": ["خميستي", "العيون"], "عماري": ["عماري", "سيدي سليمان"], "أولاد بسام": ["أولاد بسام"], "الأزهرية": ["الأزهرية"] },
-      "39": { "الوادي": ["الوادي", "كوينين", "البياضة"], "الرباح": ["الرباح", "النخلة", "الدبداب"], "الطالب العربي": ["الطالب العربي", "الورماس"], "حاسي خليفة": ["حاسي خليفة", "الطريفاوي"], "دبيلة": ["دبيلة", "حساني عبد الكريم"], "الرقيبة": ["الرقيبة"], "الوغلة": ["الوغلة"] },
-      "40": { "خنشلة": ["خنشلة", "بغاي", "الرميلة"], "قايس": ["قايس", "متوسة"], "ششار": ["ششار", "جلال"], "أولاد رشاش": ["أولاد رشاش", "المحمل"], "بابار": ["بابار", "إليغ"], "الحامة": ["الحامة", "أنسيغة"], "بوحمامة": ["بوحمامة", "تامزة"], "عين الطويلة": ["عين الطويلة"] },
-      "41": { "سوق أهراس": ["سوق أهراس", "الزوابي", "الحدادة"], "سدراتة": ["سدراتة", "الرايس", "الخضارة"], "تالة": ["تالة", "أولاد إدريس"], "أم العظائم": ["أم العظائم", "تيفاش"], "مداوروش": ["مداوروش", "الحننة"], "تاورة": ["تاورة"], "أولاد مومن": ["أولاد مومن"], "مشرع هواري بومدين": ["مشرع هواري بومدين"], "المراهنة": ["المراهنة"] },
-      "42": { "تيبازة": ["تيبازة", "الناظور"], "شرشال": ["شرشال", "سيدي غيلاس", "قوراية"], "القليعة": ["القليعة", "فوكة", "الدويرة"], "حجوط": ["حجوط", "مراد", "بورقيقة"], "سيدي أعمر": ["سيدي أعمر", "مسلمون"], "بواسماعيل": ["بواسماعيل"], "الداموس": ["الداموس"], "أغبال": ["أغبال"] },
-      "43": { "ميلة": ["ميلة", "الرواشد", "سيدي خليفة"], "شلغوم العيد": ["شلغوم العيد", "عين الملوك"], "فرجيوة": ["فرجيوة", "يحيى بن قشة", "أولاد خلف"], "تلاغمة": ["تلاغمة", "وادي سقان", "المشيرة"], "وادي العثمانية": ["وادي العثمانية", "أحمد راشدي"], "بوحاتم": ["بوحاتم", "الذراع"], "ترعي باينان": ["ترعي باينان", "عميرة أراس"], "العياضي برباس": ["العياضي برباس"], "تاجنانت": ["تاجنانت", "بن يحيى عبد الرحمان"], "سيدي مروان": ["سيدي مروان", "وادي النجاء"], "عين البيضاء أحريش": ["عين البيضاء أحريش"], "قرارم قوقة": ["قرارم قوقة", "حمالة"], "زغاية": ["زغاية"] },
-      "44": { "عين الدفلى": ["عين الدفلى", "تاشتة زغودة", "العبادية"], "مليانة": ["مليانة", "عين التركي"], "خميس مليانة": ["خميس مليانة", "سيدي الأخضر"], "العطاف": ["العطاف", "بئر ولد خليفة", "تاغزوت"], "جندل": ["جندل", "أولاد بن عبد القادر"], "حمام ريغة": ["حمام ريغة", "حسنية"], "البطحية": ["البطحية"], "بومدفع": ["بومدفع", "عريب"], "برج الأمير خالد": ["برج الأمير خالد", "مخاطرية"], "روينة": ["روينة", "زدين"], "العامرة": ["العامرة"], "سيدي لخضر": ["سيدي لخضر"] },
-      "45": { "النعامة": ["النعامة", "تيوت"], "مشرية": ["مشرية"], "عين الصفراء": ["عين الصفراء"], "مكمن بن عمار": ["مكمن بن عمار", "قصابي"], "عسلة": ["عسلة"], "سفيسيفة": ["سفيسيفة"] },
-      "46": { "عين تموشنت": ["عين تموشنت", "سيدي بن عدة", "أغلال"], "بني صاف": ["بني صاف", "سيدي صافي"], "حمام بوحجر": ["حمام بوحجر", "تامزورة", "شنتوف"], "المالح": ["المالح", "تارقة"], "العامرية": ["العامرية", "حاسي الغلة"], "وادي الصباح": ["وادي الصباح", "أولاد الكيحل"], "المساعيد": ["المساعيد"] },
-      "47": { "غرداية": ["غرداية", "ضاية بن ضحوة"], "متليلي": ["متليلي", "المنصورة"], "بريان": ["بريان", "سبسب"], "العطف": ["العطف", "بونورة"], "القرارة": ["القرارة", "زلفانة"], "بنورة": ["بنورة"] },
-      "48": { "غليزان": ["غليزان", "بلعسل بوزقزة", "وادي الجمعة"], "وادي رهيو": ["وادي رهيو", "عمي موسى", "المرجة"], "مازونة": ["مازونة", "سيدي خطاب", "مري"], "الحمادنة": ["الحمادنة", "وادي السلام"], "منداس": ["منداس", "سيدي لزرق"], "زمورة": ["زمورة", "دار بن عبد الله"], "يليل": ["يليل", "عين الرحمة"], "جديوية": ["جديوية", "الحمري"], "سيدي امحمد بن علي": ["سيدي امحمد بن علي", "بني درقن"], "العلمة": ["العلمة", "القلعة"], "الرمكة": ["الرمكة"] },
-      "49": { "تيميمون": ["تيميمون", "أولاد سعيد"], "أوقروت": ["أوقروت", "دلدول", "متارفة"], "تينركوك": ["تينركوك", "قصر قدور"], "شروين": ["شروين", "طالمين"] },
-      "50": { "برج باجي مختار": ["برج باجي مختار", "تيمياوين"] },
-      "51": { "أولاد جلال": ["أولاد جلال", "الدوسن", "الشعيبة"], "سيدي خالد": ["سيدي خالد", "رأس الميعاد"] },
-      "52": { "بني عباس": ["بني عباس", "تامترت", "بني يخلف"], "إقلي": ["إقلي", "تيمودي"] },
-      "53": { "إن صالح": ["إن صالح", "فقارة الزوى", "إن غار"] },
-      "54": { "إن قزام": ["إن قزام", "تين زواتين"] },
-      "55": { "تقرت": ["تقرت", "نزلة", "الطيبات"], "تماسين": ["تماسين", "بلدة عمر"], "الحجيرة": ["الحجيرة", "العالية"], "المقارين": ["المقارين", "سيدي سليمان"] },
-      "56": { "جانت": ["جانت", "برج الحواس"] },
-      "57": { "المغير": ["المغير", "سيدي خليل", "أم الطيور", "سطيل"], "جامعة": ["جامعة", "تندلة", "المقرن"] },
-      "58": { "المنيعة": ["المنيعة", "حاسي القارة", "حاسي الفحل"] }
-    };
-
-    const WILAYAS_CACHE_KEY = "wp_wilayas_58_v2";
+    const WILAYAS_CACHE_KEY = "wp_wilayas_clean_v1";
 
     let db = null;
     let firebaseReady = false;
@@ -1747,9 +1683,7 @@
         div.id = "jsErrBanner";
         div.style.cssText = "background:#991b1b;color:#fff;padding:10px;font-size:12px;text-align:center;position:sticky;top:0;z-index:9999;";
         div.textContent = `خطأ في الكود: ${e.message} (السطر ${e.lineno})`;
-        if (document.body) {
-          document.body.prepend(div);
-        }
+        if (document.body) document.body.prepend(div);
       }
     });
 
@@ -1814,7 +1748,7 @@
       const digits = String(code ?? "").replace(/\D/g, "");
       if (!digits) return "";
       const num = Number(digits);
-      if (num < 1 || num > 58) return "";
+      if (num < 1 || num > 69) return "";
       return String(num).padStart(2, "0");
     }
 
@@ -1871,8 +1805,8 @@
       root.forEach((item, idx) => {
         if (!item || typeof item !== "object") return;
         const wCode = normalizeCode2(pickField(item, ["wilaya_code", "wilaya_id", "code"]) || (idx + 1));
-        if (!wCode || !WILAYAS_BASE_NAMES[wCode]) return;
-        const wName = WILAYAS_BASE_NAMES[wCode];
+        if (!wCode) return;
+        const wName = pickField(item, ["wilaya_name_ar", "name_ar", "name"]) || WILAYAS_BASE_NAMES[wCode] || `ولاية ${wCode}`;
 
         if (Array.isArray(item.dairas) && item.dairas.length > 0) {
           item.dairas.forEach(dObj => {
@@ -1887,7 +1821,7 @@
                 rows.push({
                   wilaya_code: wCode,
                   wilaya_name_ar: wName,
-                  daira_name_ar: dName || cName,
+                  daira_name_ar: dName || "البلديات",
                   commune_name_ar: cName
                 });
               }
@@ -1899,10 +1833,11 @@
         if (Array.isArray(item.communes) && item.communes.length > 0) {
           item.communes.forEach(c => {
             if (typeof c === "string") {
-              rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(c) });
+              rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: "البلديات", commune_name_ar: stripParentDairaLabel(c) });
             } else if (c && typeof c === "object") {
+              const dName = stripParentDairaLabel(pickField(c, ["daira_name_ar", "daira_name", "daira"]));
               const cName = pickField(c, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "name_ar", "name"]);
-              if (cName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(cName) });
+              if (cName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: dName || "البلديات", commune_name_ar: stripParentDairaLabel(cName) });
             }
           });
           return;
@@ -1910,7 +1845,7 @@
 
         if (item.dairas && typeof item.dairas === "object" && !Array.isArray(item.dairas)) {
           Object.entries(item.dairas).forEach(([dName, arr]) => {
-            const dClean = stripParentDairaLabel(dName);
+            const dClean = stripParentDairaLabel(dName) || "البلديات";
             const list = Array.isArray(arr) ? arr : Object.values(arr || {});
             list.forEach(c => {
               const cName = typeof c === "string" ? c : pickField(c || {}, ["commune_ar", "commune_name_ar", "commune_name", "commune", "name_ar", "name"]);
@@ -1922,7 +1857,8 @@
         }
 
         const communeName = pickField(item, ["commune_ar", "commune_name_ar", "commune_name", "commune_name_ascii", "commune", "municipality", "baladia", "name_ar", "name"]);
-        if (communeName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, commune_name_ar: stripParentDairaLabel(communeName) });
+        const dName = stripParentDairaLabel(pickField(item, ["daira_name_ar", "daira_name", "daira"]));
+        if (communeName) rows.push({ wilaya_code: wCode, wilaya_name_ar: wName, daira_name_ar: dName || "البلديات", commune_name_ar: stripParentDairaLabel(communeName) });
       });
       return rows;
     }
@@ -1936,45 +1872,51 @@
       });
 
       const wilayasMap = new Map();
-      Object.entries(WILAYAS_BASE_NAMES).forEach(([code, baseName]) => {
-        const prev = oldPriceMap.get(code) || {};
-        wilayasMap.set(code, {
-          code,
-          name: `${code} - ${baseName}`,
-          home: prev.home !== undefined ? Number(prev.home) : 0,
-          office: prev.office !== undefined ? Number(prev.office) : 0,
-          dairas: { "البلديات": [] },
-          dairaPrices: prev.dairaPrices || {},
-          communePrices: prev.communePrices || {},
-          _seenCommunes: new Set()
-        });
-      });
-
-      const pushFlatName = (w, name) => {
-        const clean = stripParentDairaLabel(name);
-        if (!clean || clean === "البلديات") return;
-        const key = normalizeCommuneKey(clean);
-        if (w._seenCommunes.has(key)) return;
-        w._seenCommunes.add(key);
-        w.dairas["البلديات"].push(clean);
-      };
-
       const rows = extractAllWilayasRows(raw);
+
       rows.forEach(row => {
         const code = normalizeCode2(row.wilaya_code);
-        if (!code || !wilayasMap.has(code)) return;
+        if (!code) return;
+        const prev = oldPriceMap.get(code) || {};
+        if (!wilayasMap.has(code)) {
+          const baseName = WILAYAS_BASE_NAMES[code] || row.wilaya_name_ar || `ولاية ${code}`;
+          wilayasMap.set(code, {
+            code,
+            name: `${code} - ${baseName}`,
+            home: prev.home !== undefined ? Number(prev.home) : 0,
+            office: prev.office !== undefined ? Number(prev.office) : 0,
+            dairas: {},
+            dairaPrices: prev.dairaPrices || {},
+            communePrices: prev.communePrices || {},
+            _seenByDaira: new Map()
+          });
+        }
         const w = wilayasMap.get(code);
-        pushFlatName(w, row.commune_name_ar);
+        const dName = stripParentDairaLabel(row.daira_name_ar) || "البلديات";
+        const clean = stripParentDairaLabel(row.commune_name_ar);
+        if (!clean) return;
+        if (!w.dairas[dName]) w.dairas[dName] = [];
+        if (!w._seenByDaira.has(dName)) w._seenByDaira.set(dName, new Set());
+        const seenSet = w._seenByDaira.get(dName);
+        const key = normalizeCommuneKey(clean);
+        if (seenSet.has(key)) return;
+        seenSet.add(key);
+        w.dairas[dName].push(clean);
       });
 
-      wilayasMap.forEach((w, code) => {
-        if (w.dairas["البلديات"].length > 0) return;
-        const officialDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
-        Object.entries(officialDairas).forEach(([daira, communes]) => {
-          pushFlatName(w, daira);
-          (Array.isArray(communes) ? communes : []).forEach(c => pushFlatName(w, c));
+      if (!wilayasMap.size && oldPriceMap.size) {
+        oldPriceMap.forEach((prev, code) => {
+          wilayasMap.set(code, {
+            code,
+            name: prev.name || `${code} - ${WILAYAS_BASE_NAMES[code] || ""}`,
+            home: prev.home !== undefined ? Number(prev.home) : 0,
+            office: prev.office !== undefined ? Number(prev.office) : 0,
+            dairas: prev.dairas || { "البلديات": [] },
+            dairaPrices: prev.dairaPrices || {},
+            communePrices: prev.communePrices || {}
+          });
         });
-      });
+      }
 
       return Array.from(wilayasMap.values())
         .sort((a, b) => Number(a.code) - Number(b.code))
@@ -1983,7 +1925,7 @@
           name: w.name,
           home: w.home,
           office: w.office,
-          dairas: { "البلديات": w.dairas["البلديات"] || [] },
+          dairas: Object.keys(w.dairas || {}).length ? w.dairas : { "البلديات": [] },
           dairaPrices: w.dairaPrices || {},
           communePrices: w.communePrices || {}
         }));
@@ -2014,14 +1956,16 @@
       if (!wilayaObj || !wilayaObj.dairas) return [];
       const result = [];
       const seen = new Set();
-      Object.values(wilayaObj.dairas).forEach(communes => {
+      Object.entries(wilayaObj.dairas).forEach(([dairaName, communes]) => {
+        const dClean = stripParentDairaLabel(dairaName) || "البلديات";
         (communes || []).forEach(communeName => {
           const commune = stripParentDairaLabel(communeName);
           if (!commune) return;
-          const key = normalizeCommuneKey(commune);
+          const key = `${normalizeCommuneKey(dClean)}::${normalizeCommuneKey(commune)}`;
           if (seen.has(key)) return;
           seen.add(key);
-          result.push({ commune, daira: commune, label: commune });
+          const label = dClean && dClean !== "البلديات" ? `${commune} — دائرة ${dClean}` : commune;
+          result.push({ commune, daira: dClean, label });
         });
       });
       return result;
@@ -2033,7 +1977,8 @@
       const opt = cSel.options[cSel.selectedIndex];
       if (!opt || !opt.value) return { commune: "", daira: "" };
       const commune = stripParentDairaLabel(opt.dataset.commune || opt.textContent || "");
-      return { commune, daira: commune };
+      const daira = stripParentDairaLabel(opt.dataset.daira || commune);
+      return { commune, daira };
     }
 
     let categories = normalizeCategoriesList(JSON.parse(localStorage.getItem("wp_categories_v1") || "null") || DEFAULT_CATEGORIES);
@@ -2075,11 +2020,11 @@
       } catch (_) {}
     }
 
-    async function loadAlgeriaJsonFromGitHub(silent = false) {
+    async function loadAlgeriaJsonFromSource(silent = false) {
       let raw = null;
       let lastErr = null;
       const stamp = Date.now();
-      for (const baseUrl of GITHUB_ALGERIA_JSON_URLS) {
+      for (const baseUrl of ALGERIA_JSON_URLS) {
         const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}t=${stamp}`;
         try {
           const res = await fetch(url, { cache: "no-store" });
@@ -2093,7 +2038,7 @@
 
       const parsed = normalizeWilayasList(raw, wilayasData);
       if (!parsed.length) {
-        setWilayaStatusMessage("تعذر جلب قاعدة الولايات: " + (lastErr ? lastErr.message : ""), true);
+        setWilayaStatusMessage("تعذر جلب قاعدة الولايات: " + (lastErr ? lastErr.message : "ملف فارغ"), true);
         return;
       }
 
@@ -2111,18 +2056,15 @@
       updateSummary();
       if (document.getElementById("adminModal")?.classList.contains("open")) initShippingEditor();
 
-      const totalCommunes = wilayasData.reduce(
-        (sum, w) => sum + getWilayaCommunesWithDaira(w).length,
-        0
-      );
+      const totalCommunes = wilayasData.reduce((sum, w) => sum + getWilayaCommunesWithDaira(w).length, 0);
       const msg = raw
-        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية - التقسيم القديم) ودمج أسعار Firebase.`
-        : `تعذر الوصول للرابط (${lastErr ? lastErr.message : "خطأ شبكة"}) • الاعتماد على ${wilayasData.length} ولاية احتياطية.`;
+        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية ودائرة) ودمج أسعار Firebase.`
+        : `تعذر الوصول للرابط (${lastErr ? lastErr.message : "خطأ شبكة"}) • الاعتماد على الكاش المحلي (${wilayasData.length} ولاية).`;
       setWilayaStatusMessage(msg, !raw);
       if (!silent) showToast(msg);
     }
 
-    function reloadAlgeriaJsonFromPath() { loadAlgeriaJsonFromGitHub(false); }
+    function reloadAlgeriaJsonFromPath() { loadAlgeriaJsonFromSource(false); }
 
     async function handleAlgeriaJsonFileUpload(e) {
       const file = e.target.files && e.target.files[0];
@@ -2140,7 +2082,7 @@
           await db.ref("wilayas").set(payload);
         }
         initWilayas(); initShippingEditor(); updateSummary();
-        const msg = `✅ تم استيراد وحفظ ${wilayasData.length} ولاية في Firebase بنجاح`;
+        const msg = `✅ تم استيراد وحفظ ${wilayasData.length} ولاية بنجاح`;
         setWilayaStatusMessage(msg, false);
         showToast(msg);
       } catch (err) {
@@ -2227,13 +2169,14 @@
       box.innerHTML = matches.map(o => {
         const st = getStatusInfo(o.status || "seen");
         const addrDetail = (o.addressDetail || o.address || "").trim();
+        const dairaPart = o.daira && o.daira !== "البلديات" ? ` • دائرة ${stripParentDairaLabel(o.daira)}` : "";
         return `<div class="track-card ${o._wasNew ? 'is-new' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
             <strong style="font-size:12.5px;">طلب #${o.id}${o._wasNew ? '<span class="new-tag">جديد</span>' : ''}</strong>
             <span class="status-pill ${st.cls}">${st.label}</span>
           </div>
           <div style="font-size:12.5px; font-weight:800;">${o.product} ${o.model ? '• ' + o.model : ''} (×${o.qty})</div>
-          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya} • ${stripParentDairaLabel(o.commune)} • ${formatDZD(o.total)}</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${o.wilaya}${dairaPart} • ${stripParentDairaLabel(o.commune)} • ${formatDZD(o.total)}</div>
           ${addrDetail ? `<div style="font-size:11.5px; color:var(--text-main); margin-top:3px;">📍 ${addrDetail}</div>` : ""}
           <div class="status-steps">${ORDER_STATUSES.map(s => `<div class="status-step ${s.step <= st.step ? 'active' : ''}"></div>`).join("")}</div>
         </div>`;
@@ -2417,10 +2360,11 @@
         return;
       }
       communeSel.innerHTML =
-        `<option value="">اختر البلدية (${items.length}) *</option>` +
+        `<option value="">اختر البلدية والدائرة (${items.length}) *</option>` +
         items.map((it, idx) => {
           const safeCommune = it.commune.replace(/"/g, "&quot;");
-          return `<option value="${idx}" data-commune="${safeCommune}" data-daira="${safeCommune}">${it.label}</option>`;
+          const safeDaira = it.daira.replace(/"/g, "&quot;");
+          return `<option value="${idx}" data-commune="${safeCommune}" data-daira="${safeDaira}">${it.label}</option>`;
         }).join("");
       communeSel.disabled = false;
       if (restoreCommune) {
@@ -2474,7 +2418,7 @@
         customerName: name,
         phone,
         wilaya: w.name,
-        daira: commune,
+        daira,
         commune,
         addressDetail,
         delivery: deliveryType === "home" ? "للمنزل" : "مكتب التوصيل",
@@ -2639,13 +2583,14 @@
       document.getElementById("adminOrdersCount").textContent = orders.length;
       document.getElementById("adminOrdersList").innerHTML = orders.length ? orders.map(o => {
         const addrDetail = (o.addressDetail || o.address || "").trim();
+        const dairaPart = o.daira && o.daira !== "البلديات" ? ` • دائرة ${stripParentDairaLabel(o.daira)}` : "";
         return `
         <div class="order-card-admin">
           ${o.productImg ? `<img src="${o.productImg}" alt="" onerror="this.style.display='none'" />` : `<div class="order-thumb-fallback"><i class="fa-solid fa-box"></i></div>`}
           <div style="flex:1; font-size:11.5px;">
             <div style="display:flex; justify-content:space-between; font-weight:900; color:var(--royal-blue);"><span>${o.customerName} (${o.phone})</span><span>${formatDZD(o.total)}</span></div>
             <div style="margin-top:2px; font-weight:800;">${o.product} • ${o.color}${o.model ? ' • ' + o.model : ''} (×${o.qty})</div>
-            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya} • بلدية: ${stripParentDairaLabel(o.commune)} (${o.delivery})</div>
+            <div style="color:var(--text-secondary); margin-top:2px;">${o.wilaya}${dairaPart} • بلدية: ${stripParentDairaLabel(o.commune)} (${o.delivery})</div>
             ${addrDetail ? `<div style="color:var(--text-main); margin-top:2px; font-weight:700;">📍 العنوان: ${addrDetail}</div>` : ""}
             <select class="admin-select" style="margin-top:6px; margin-bottom:0; padding:5px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
               ${ORDER_STATUSES.map(s => `<option value="${s.key}" ${s.key === (o.status || "seen") ? 'selected' : ''}>حالة الطلب: ${s.label}</option>`).join("")}
@@ -2696,11 +2641,12 @@
     function loadShippingEditor() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value); if (!w) return;
       document.getElementById("editHomePrice").value = w.home; document.getElementById("editOfficePrice").value = w.office;
-      const communes = getWilayaCommunesWithDaira(w).map(x => x.commune);
-      document.getElementById("shippingCommuneSelect").innerHTML = communes.length ? communes.map(c => `<option value="${c}">بلدية: ${c}</option>`).join("") : `<option value="">لا توجد بلديات</option>`;
+      const communes = getWilayaCommunesWithDaira(w);
+      document.getElementById("shippingCommuneSelect").innerHTML = communes.length
+        ? communes.map(it => `<option value="${it.commune}">${it.label}</option>`).join("")
+        : `<option value="">لا توجد بلديات</option>`;
       loadCommuneEditor();
     }
-    function onShippingEditorDairaChange() { loadCommuneEditor(); }
     function loadCommuneEditor() {
       const w = wilayasData.find(x => x.code === document.getElementById("shippingWilayaSelect").value);
       const communeName = document.getElementById("shippingCommuneSelect").value;
@@ -2757,11 +2703,12 @@
             const code = normalizeCode2(c.wilaya_id || c.wilaya_code || "");
             const w = wilayasData.find(x => x.code === code);
             const cName = stripParentDairaLabel(c.nom_ar || c.ar_name || c.nom || c.name || "");
+            const dName = stripParentDairaLabel(c.daira_name_ar || c.daira_name || c.daira || "") || "البلديات";
             if (w && cName) {
-              if (!w.dairas) w.dairas = { "البلديات": [] };
-              if (!w.dairas["البلديات"]) w.dairas["البلديات"] = [];
-              const exists = w.dairas["البلديات"].some(x => normalizeCommuneKey(x) === normalizeCommuneKey(cName));
-              if (!exists) w.dairas["البلديات"].push(cName);
+              if (!w.dairas) w.dairas = {};
+              if (!w.dairas[dName]) w.dairas[dName] = [];
+              const exists = w.dairas[dName].some(x => normalizeCommuneKey(x) === normalizeCommuneKey(cName));
+              if (!exists) w.dairas[dName].push(cName);
             }
           });
         }
@@ -2854,7 +2801,7 @@
 
     renderCategories();
     initWilayas();
-    loadAlgeriaJsonFromGitHub(true);
+    loadAlgeriaJsonFromSource(true);
     renderProducts();
     updateOrdersBadge();
     startBarrelLoop();
