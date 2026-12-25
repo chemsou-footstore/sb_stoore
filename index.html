@@ -1420,7 +1420,7 @@
           </div>
 
           <div id="wilayaStatusHint" style="font-size:11px; font-weight:700; color:var(--text-muted); margin:-4px 0 10px;">
-            جاري قراءة قائمة الولايات والبلديات النظيفة...
+            جاري قراءة قائمة الولايات (58 ولاية - التقسيم القديم)...
           </div>
 
           <div class="delivery-toggle">
@@ -1573,10 +1573,10 @@
       <div id="adminTabShipping" style="display:none;">
         <div style="background:#eff6ff; border:1px solid rgba(29,78,216,0.24); border-radius:12px; padding:9px; margin-bottom:10px;">
           <div style="font-size:11.5px; font-weight:900; color:var(--royal-blue); margin-bottom:5px;">
-            <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (JSON النظيف المعتمد)
+            <i class="fa-solid fa-file-import"></i> مصدر الولايات والدوائر والبلديات (58 ولاية - التقسيم القديم)
           </div>
           <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;" id="adminWilayasSourceStatus">
-            يُقرأ تلقائياً من قاعدة البيانات الرسمية المحدّثة عبر GitHub ثم تُدمج أسعار Firebase. يمكنك أيضاً اختيار ملف JSON من هاتفك لحفظه في Firebase للجميع:
+            يُقرأ تلقائياً من الرابط المعتمد (58 ولاية فقط) ثم تُدمج أسعار Firebase.
           </div>
           <input type="file" id="algeriaJsonFileInput" accept=".json,application/json" class="admin-input" style="background:#fff;" onchange="handleAlgeriaJsonFileUpload(event)" />
           <button type="button" onclick="reloadAlgeriaJsonFromPath()" style="width:100%; height:34px; border:none; border-radius:9px; background:var(--text-main); color:#fff; font-weight:800; font-size:11px; cursor:pointer;">
@@ -1656,8 +1656,7 @@
 
     const FIREBASE_DATABASE_URL = "https://sb-store-5db3c-default-rtdb.europe-west1.firebasedatabase.app/";
     const GITHUB_ALGERIA_JSON_URLS = [
-      "https://raw.githubusercontent.com/islam-re/Algeria-wilayas/refs/heads/main/json/wilaya-daira-commune/wilaya-daira-commune-arabic.json",
-      "./algeria.json"
+      "https://raw.githubusercontent.com/islam-re/Algeria-wilayas/refs/heads/main/json/wilaya-daira-commune/wilaya-daira-commune-arabic.json"
     ];
 
     const WILAYAS_BASE_NAMES = {
@@ -1692,21 +1691,7 @@
       "14": { "تيارت": ["تيارت", "عين دزاريت", "مغيلة"], "السوقر": ["السوقر", "عين الذهب"], "فرندة": ["فرندة", "عين الحديد", "تخمارت"], "مهدية": ["مهدية", "السبت", "الناظورة"], "قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"], "الرحوية": ["الرحوية", "مادنة"], "مدروسة": ["مدروسة", "سيدي بختي"], "حمادية": ["حمادية", "رشمي"], "مشرع الصفا": ["مشرع الصفا", "تاقدمت"], "عين كرمس": ["عين كرمس", "جبيلة الرصفة"], "دحموني": ["دحموني"], "وادي ليلي": ["وادي ليلي", "سيدي علي ملال"], "فجيجة": ["فجيجة"] },
       "15": { "تيزي وزو": ["تيزي وزو", "ذراع الميزان", "تيزي راشد"], "عزازقة": ["عزازقة", "إفرحونن", "تيمزريت"], "ذراع الميزان": ["ذراع الميزان", "تيرمتين", "فريحة"], "تيقزيرت": ["تيقزيرت", "إفليسن", "أيت شافعة"], "بوغني": ["بوغني", "مقلع", "آسي يوسف"], "عين الحمام": ["عين الحمام", "أيت يحيى", "أبي يوسف"], "الأربعاء ناث إيراثن": ["الأربعاء ناث إيراثن", "إيرجن", "أيت أوقنوان"], "واضية": ["واضية", "أغريب", "تيزي نتلاتا"], "بني يني": ["بني يني", "إيفيغاء"], "مقلع": ["مقلع", "سوق الإثنين"], "بني دوالة": ["بني دوالة", "أيت محمود"], "ذراع بن خدة": ["ذراع بن خدة", "تادمايت", "سيدي نعمان"], "ماكودة": ["ماكودة", "بوزغن"], "تيزي غنيف": ["تيزي غنيف", "مزرانة"], "بوزغن": ["بوزغن", "إعكوران"], "واسييف": ["واسييف", "أيت بوادو"], "معاتقة": ["معاتقة", "سوق الحد"], "تيميزار": ["تيميزار"] },
       "16": { "سيدي امحمد": ["سيدي امحمد", "الجزائر الوسطى", "المدنية", "المرادية"], "باب الوادي": ["باب الوادي", "قصبة", "بولوغين", "وادي قريش", "الحمامات"], "حسين داي": ["حسين داي", "القبة", "المقرية", "بن عمر"], "بئر مراد رايس": ["بئر مراد رايس", "حيدرة", "جسر قسنطينة", "الأبيار", "بئر خادم"], "بوزريعة": ["بوزريعة", "بن عكنون", "بني مسوس"], "الحراش": ["الحراش", "باش جراح", "بوروبة", "وادي السمار"], "الدار البيضاء": ["الدار البيضاء", "باب الزوار", "برج الكيفان", "برج البحري", "المرسى", "عين طاية", "المحمدية"], "الرويبة": ["الرويبة", "الرغاية", "هراوة"], "بئر توتة": ["بئر توتة", "تسالة المرجة", "أولاد شبل", "سيدي موسى", "الحطاطبة"], "زرالدة": ["زرالدة", "الرحمانية", "معالمة", "السطاوالي", "سويدانية"], "درارية": ["درارية", "العاشور", "بابا حسن", "خرايسية", "الدويرة"], "براقي": ["براقي", "الكاليتوس"], "الشراقة": ["الشراقة", "عين البنيان", "دالي إبراهيم"] },
-      "17": {
-        "الجلفة": ["الجلفة", "عين معبد", "حاسي بحبح", "حاسي العش", "زكار", "مليليحة"],
-        "عين الإبل": ["عين الإبل", "تاعظميت", "زعفران", "القديد", "أولاد الشيخ"],
-        "حد الصحاري": ["حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس"],
-        "حاسي بحبح": ["حاسي بحبح", "حاسي العش", "زكار", "مليليحة"],
-        "الشارف": ["الشارف", "بني يعقوب", "الغدير"],
-        "دار الشيوخ": ["دار الشيوخ", "الذريعة", "مجدل"],
-        "سيدي لعجال": ["سيدي لعجال", "الحاسي", "الخميس"],
-        "فيض البطمة": ["فيض البطمة", "أم العظام", "عمورة"],
-        "مسعد": ["مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة"],
-        "الإدريسية": ["الإدريسية", "عين الشهداء", "أم الشمل"],
-        "البيرين": ["البيرين", "بنهار", "سيدي بايزيد"],
-        "سي محجوب": ["سي محجوب", "حاسي فدول", "المجبارة", "مجبارة"],
-        "العمارية": ["العمارية", "قرنيني", "الزعفران"]
-      },
+      "17": { "الجلفة": ["الجلفة", "عين معبد"], "عين الإبل": ["عين الإبل", "تاعظميت", "زعفرانة", "القديد", "أولاد الشيخ"], "حد الصحاري": ["حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس"], "حاسي بحبح": ["حاسي بحبح", "حاسي العش", "زكار", "مليليحة"], "الشارف": ["الشارف", "بني يعقوب"], "دار الشيوخ": ["دار الشيوخ", "الذريعة"], "سيدي لعجال": ["سيدي لعجال"], "فيض البطمة": ["فيض البطمة", "أم العظام", "عمورة"], "مسعد": ["مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة"], "الإدريسية": ["الإدريسية", "عين الشهداء", "أم الشمل"], "البيرين": ["البيرين", "بنهار", "سيدي بايزيد"], "سي محجوب": ["سي محجوب", "حاسي فدول", "المجبارة"], "العمارية": ["العمارية", "قرنيني"] },
       "18": { "جيجل": ["جيجل", "العوانة", "زيامة منصورية"], "الطاهير": ["الطاهير", "الشقفة", "الأمير عبد القادر", "أولاد رابح"], "الميلية": ["الميلية", "أولاد يحيى خدروش", "سيدي معروف", "بني ياجيس"], "السطارة": ["السطارة", "غبالة"], "برج الطهر": ["برج الطهر", "بوسيف أولاد عسكر"], "جيملا": ["جيملا", "بوراوي بلهادف"] },
       "19": { "سطيف": ["سطيف", "أولاد صابر", "عين عباسة"], "العلمة": ["العلمة", "بازر سكرة", "قجال", "بئر العرش"], "عين ولمان": ["عين ولمان", "قصر الأبطال", "أولاد سي أحمد", "آيت نوال مزادة"], "بوقاعة": ["بوقاعة", "عين الروى", "تالة إيفاسن", "بني ورتيلان"], "بني عزيز": ["بني عزيز", "عين السبت"], "صالح باي": ["صالح باي", "بني فودة", "تيزي نبشار"], "عين أرنات": ["عين أرنات", "مزلوق", "الولجة"], "حمام قرقور": ["حمام قرقور", "الدهامشة"], "عموشة": ["عموشة", "تيزي"], "بابور": ["بابور", "سرج الغول"], "حمام السخنة": ["حمام السخنة", "تالة"], "عين الكبيرة": ["عين الكبيرة", "أولاد عدوان"], "جميلة": ["جميلة", "بني حسين"], "عين آزال": ["عين آزال", "عين الحجر"] },
       "20": { "سعيدة": ["سعيدة", "عين السلطان", "عوينات"], "عين الحجر": ["عين الحجر", "سيدي أحمد", "أولاد خالد"], "يوب": ["يوب", "تيرسين"], "الحساسنة": ["الحساسنة", "سيدي بوبكر"], "أولاد إبراهيم": ["أولاد إبراهيم", "معمورة"] },
@@ -1750,21 +1735,7 @@
       "58": { "المنيعة": ["المنيعة", "حاسي القارة", "حاسي الفحل"] }
     };
 
-    const DJELFA_OFFICIAL_COMMUNES = [
-      "الجلفة", "عين معبد", "حاسي بحبح", "حاسي العش", "زكار", "مليليحة",
-      "عين الإبل", "تاعظميت", "زعفران", "القديد", "أولاد الشيخ",
-      "حد الصحاري", "عين فكة", "بويرة الأحداب", "الخميس",
-      "الشارف", "بني يعقوب", "الغدير",
-      "دار الشيوخ", "الذريعة", "مجدل",
-      "سيدي لعجال", "الحاسي",
-      "فيض البطمة", "أم العظام", "عمورة",
-      "مسعد", "سلمانة", "دلدول", "سد رحال", "قطارة",
-      "الإدريسية", "عين الشهداء", "أم الشمل",
-      "البيرين", "بنهار", "سيدي بايزيد",
-      "سي محجوب", "حاسي فدول", "مجبارة",
-      "العمارية", "قرنيني",
-      "بن يعقوب", "الخميسات", "الزعفرانة"
-    ];
+    const WILAYAS_CACHE_KEY = "wp_wilayas_58_v2";
 
     let db = null;
     let firebaseReady = false;
@@ -1842,7 +1813,9 @@
     function normalizeCode2(code) {
       const digits = String(code ?? "").replace(/\D/g, "");
       if (!digits) return "";
-      return digits.padStart(2, "0").slice(-2);
+      const num = Number(digits);
+      if (num < 1 || num > 58) return "";
+      return String(num).padStart(2, "0");
     }
 
     function stripParentDairaLabel(name) {
@@ -1898,8 +1871,8 @@
       root.forEach((item, idx) => {
         if (!item || typeof item !== "object") return;
         const wCode = normalizeCode2(pickField(item, ["wilaya_code", "wilaya_id", "code"]) || (idx + 1));
-        if (!wCode) return;
-        const wName = pickField(item, ["wilaya_name_ar", "wilaya_name", "wilaya_name_ascii", "wilaya", "state", "name"]) || WILAYAS_BASE_NAMES[wCode] || `ولاية ${wCode}`;
+        if (!wCode || !WILAYAS_BASE_NAMES[wCode]) return;
+        const wName = WILAYAS_BASE_NAMES[wCode];
 
         if (Array.isArray(item.dairas) && item.dairas.length > 0) {
           item.dairas.forEach(dObj => {
@@ -1954,49 +1927,17 @@
       return rows;
     }
 
-    function ensureDjelfaCompleteCommunes(wilayaObj) {
-      if (!wilayaObj || String(wilayaObj.code) !== "17") return;
-      if (!wilayaObj.dairas) wilayaObj.dairas = { "البلديات": [] };
-      if (!Array.isArray(wilayaObj.dairas["البلديات"])) wilayaObj.dairas["البلديات"] = [];
-      const seen = new Set(wilayaObj.dairas["البلديات"].map(c => normalizeCommuneKey(c)));
-      const officialDairas = WILAYAS_OFFICIAL_DAIRAS["17"] || {};
-      Object.entries(officialDairas).forEach(([daira, communes]) => {
-        const dKey = normalizeCommuneKey(daira);
-        if (dKey && !seen.has(dKey)) {
-          seen.add(dKey);
-          wilayaObj.dairas["البلديات"].push(stripParentDairaLabel(daira));
-        }
-        (Array.isArray(communes) ? communes : []).forEach(c => {
-          const cClean = stripParentDairaLabel(c);
-          const cKey = normalizeCommuneKey(cClean);
-          if (cKey && !seen.has(cKey)) {
-            seen.add(cKey);
-            wilayaObj.dairas["البلديات"].push(cClean);
-          }
-        });
-      });
-      DJELFA_OFFICIAL_COMMUNES.forEach(c => {
-        const cClean = stripParentDairaLabel(c);
-        const cKey = normalizeCommuneKey(cClean);
-        if (cKey && !seen.has(cKey)) {
-          seen.add(cKey);
-          wilayaObj.dairas["البلديات"].push(cClean);
-        }
-      });
-    }
-
     function normalizeWilayasList(raw, existingPricesList = []) {
       const oldPriceMap = new Map();
       (Array.isArray(existingPricesList) ? existingPricesList : []).forEach(w => {
         if (!w) return;
         const code = normalizeCode2(w.code || w.wilaya_code);
         if (code) oldPriceMap.set(code, w);
-        if (w.name) oldPriceMap.set(String(w.name).trim(), w);
       });
 
       const wilayasMap = new Map();
       Object.entries(WILAYAS_BASE_NAMES).forEach(([code, baseName]) => {
-        const prev = oldPriceMap.get(code) || oldPriceMap.get(`${code} - ${baseName}`) || {};
+        const prev = oldPriceMap.get(code) || {};
         wilayasMap.set(code, {
           code,
           name: `${code} - ${baseName}`,
@@ -2021,35 +1962,21 @@
       const rows = extractAllWilayasRows(raw);
       rows.forEach(row => {
         const code = normalizeCode2(row.wilaya_code);
-        if (!code) return;
-        if (!wilayasMap.has(code)) {
-          const prev = oldPriceMap.get(code) || {};
-          wilayasMap.set(code, {
-            code,
-            name: row.wilaya_name_ar ? (row.wilaya_name_ar.startsWith(code) ? row.wilaya_name_ar : `${code} - ${row.wilaya_name_ar}`) : `ولاية ${code}`,
-            home: prev.home !== undefined ? Number(prev.home) : 0,
-            office: prev.office !== undefined ? Number(prev.office) : 0,
-            dairas: { "البلديات": [] },
-            dairaPrices: prev.dairaPrices || {},
-            communePrices: prev.communePrices || {},
-            _seenCommunes: new Set()
-          });
-        }
+        if (!code || !wilayasMap.has(code)) return;
         const w = wilayasMap.get(code);
         pushFlatName(w, row.commune_name_ar);
       });
 
-      if (!rows.length) {
-        wilayasMap.forEach((w, code) => {
-          const officialDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
-          Object.entries(officialDairas).forEach(([daira, communes]) => {
-            pushFlatName(w, daira);
-            (Array.isArray(communes) ? communes : []).forEach(c => pushFlatName(w, c));
-          });
+      wilayasMap.forEach((w, code) => {
+        if (w.dairas["البلديات"].length > 0) return;
+        const officialDairas = WILAYAS_OFFICIAL_DAIRAS[code] || {};
+        Object.entries(officialDairas).forEach(([daira, communes]) => {
+          pushFlatName(w, daira);
+          (Array.isArray(communes) ? communes : []).forEach(c => pushFlatName(w, c));
         });
-      }
+      });
 
-      const list = Array.from(wilayasMap.values())
+      return Array.from(wilayasMap.values())
         .sort((a, b) => Number(a.code) - Number(b.code))
         .map(w => ({
           code: w.code,
@@ -2060,10 +1987,6 @@
           dairaPrices: w.dairaPrices || {},
           communePrices: w.communePrices || {}
         }));
-
-      const djelfa = list.find(w => w.code === "17");
-      if (djelfa) ensureDjelfaCompleteCommunes(djelfa);
-      return list;
     }
 
     function mergeFirebasePricesIntoWilayas(baseList, firebaseWilayasObj) {
@@ -2073,20 +1996,17 @@
         if (!item) return;
         const code = normalizeCode2(item.code || item.wilaya_code);
         if (code) priceMap.set(code, item);
-        if (item.name) priceMap.set(String(item.name).trim(), item);
       });
       return baseList.map(w => {
-        const saved = priceMap.get(String(w.code)) || priceMap.get(String(w.name));
+        const saved = priceMap.get(String(w.code));
         if (!saved) return w;
-        const merged = {
+        return {
           ...w,
           home: saved.home !== undefined ? Number(saved.home) : w.home,
           office: saved.office !== undefined ? Number(saved.office) : w.office,
           dairaPrices: saved.dairaPrices || w.dairaPrices || {},
           communePrices: saved.communePrices || w.communePrices || {}
         };
-        if (merged.code === "17") ensureDjelfaCompleteCommunes(merged);
-        return merged;
       });
     }
 
@@ -2117,7 +2037,8 @@
     }
 
     let categories = normalizeCategoriesList(JSON.parse(localStorage.getItem("wp_categories_v1") || "null") || DEFAULT_CATEGORIES);
-    wilayasData = normalizeWilayasList(null);
+    const cachedWilayas = JSON.parse(localStorage.getItem(WILAYAS_CACHE_KEY) || "null");
+    wilayasData = normalizeWilayasList(null, cachedWilayas || []);
     let products = JSON.parse(localStorage.getItem("wp_empty_products_v1") || "[]");
     let orders = JSON.parse(localStorage.getItem("wp_beige_orders_v1") || "[]");
     let seenStatusMap = JSON.parse(localStorage.getItem("wp_seen_order_statuses_v1") || "{}");
@@ -2148,7 +2069,7 @@
         localStorage.setItem("wp_empty_products_v1", JSON.stringify(products));
         localStorage.setItem("wp_beige_orders_v1", JSON.stringify(orders));
         localStorage.setItem("wp_categories_v1", JSON.stringify(categories));
-        localStorage.setItem("wp_wilayas_v3", JSON.stringify(wilayasData));
+        localStorage.setItem(WILAYAS_CACHE_KEY, JSON.stringify(wilayasData));
         localStorage.setItem("wp_seen_order_statuses_v1", JSON.stringify(seenStatusMap));
         localStorage.setItem("wp_dhd_api_token", dhdApiToken);
       } catch (_) {}
@@ -2194,11 +2115,10 @@
         (sum, w) => sum + getWilayaCommunesWithDaira(w).length,
         0
       );
-      const djelfaCount = getWilayaCommunesWithDaira(wilayasData.find(w => w.code === "17")).length;
       const msg = raw
-        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية • الجلفة: ${djelfaCount}) ودمج أسعار Firebase.`
-        : `تم الاعتماد على ${wilayasData.length} ولاية (${totalCommunes} بلدية • الجلفة: ${djelfaCount}).`;
-      setWilayaStatusMessage(msg, false);
+        ? `تم جلب ${wilayasData.length} ولاية (${totalCommunes} بلدية - التقسيم القديم) ودمج أسعار Firebase.`
+        : `تعذر الوصول للرابط (${lastErr ? lastErr.message : "خطأ شبكة"}) • الاعتماد على ${wilayasData.length} ولاية احتياطية.`;
+      setWilayaStatusMessage(msg, !raw);
       if (!silent) showToast(msg);
     }
 
@@ -2820,7 +2740,8 @@
           const feesJson = await feesRes.json();
           const list = Array.isArray(feesJson) ? feesJson : (feesJson.livraison || feesJson.data || feesJson.fees || []);
           list.forEach(item => {
-            const w = wilayasData.find(x => x.code === String(item.wilaya_id || item.code || item.id || "").padStart(2, "0"));
+            const code = normalizeCode2(item.wilaya_id || item.code || item.id || "");
+            const w = wilayasData.find(x => x.code === code);
             if (!w) return;
             const hVal = Number(item.tarif || item.home || item.price_home || item.livraison_domicile);
             const oVal = Number(item.tarif_stopdesk || item.stopdesk || item.office || item.price_office || item.livraison_stopdesk);
@@ -2833,7 +2754,8 @@
           const comJson = await communesRes.json();
           const cList = Array.isArray(comJson) ? comJson : (comJson.data || comJson.communes || []);
           cList.forEach(c => {
-            const w = wilayasData.find(x => x.code === String(c.wilaya_id || c.wilaya_code || "").padStart(2, "0"));
+            const code = normalizeCode2(c.wilaya_id || c.wilaya_code || "");
+            const w = wilayasData.find(x => x.code === code);
             const cName = stripParentDairaLabel(c.nom_ar || c.ar_name || c.nom || c.name || "");
             if (w && cName) {
               if (!w.dairas) w.dairas = { "البلديات": [] };
