@@ -2346,6 +2346,10 @@
       document.getElementById("modalProdDesc").textContent = prod.desc || "";
       document.getElementById("qtyValue").textContent = "1";
       document.getElementById("delivHome").classList.add("active"); document.getElementById("delivOffice").classList.remove("active");
+      const addrField = document.getElementById("addressDetailField");
+      const addrInput = document.getElementById("custAddressDetail");
+      if (addrField) addrField.style.display = "block";
+      if (addrInput) { addrInput.style.display = "block"; addrInput.required = true; }
       renderModalVariants(); renderModalCustomOptions(); updateSummary();
       document.getElementById("productModal").classList.add("open");
     }
